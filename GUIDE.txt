@@ -1,0 +1,303 @@
+ELMOUSE · WINDOWS x64 · USER GUIDE
+==================================
+Türkçe kılavuz: KILAVUZ.txt
+
+The window is in English or Turkish. It opens in Turkish on a Turkish Windows
+and in English everywhere else. Change it under Settings (the gear button at
+the top right) → Language, or start the app with --language en or tr.
+
+Open ElMouse.exe from the Windows package.
+Keep the assets and _internal folders next to ElMouse.exe.
+F8 or the Start button starts or pauses mouse control. F9 always pauses.
+Esc closes the app while the ElMouse window has the focus.
+
+Pointer   Keep your hand relaxed and open and move your palm.
+          Close your hand, move it somewhere else and open it again:
+          the pointer stays put and moves on from the new hand position.
+Left      Bring your thumb and index finger together loosely, then open.
+click
+Double    Make a left click and, within 1.2 seconds after opening your
+click     fingers, a second left click. You do not need Windows' click speed
+          (0.5 s). After the first click the pointer waits on that point; a
+          slight drift of your hand does not move it, so the second click
+          lands on the same spot. If you clearly move your hand away, the
+          pointer moves again and the next click is a separate click. The
+          second click is sent when you open your fingers.
+          On a window title bar a double click maximizes or restores the
+          window, on a file it opens it, in text it selects the word. If you
+          press and hold at the same spot right after a click and move your
+          hand, you get a normal drag instead of a double click. Two separate
+          clicks on the same spot this quickly also count as a double click;
+          on buttons that gives the same result as two clicks.
+Right     Make the same gesture with your thumb and middle finger.
+click     On a page the click happens once the pinch is confirmed. Keeping
+          the same fingers closed does not produce a second click. To click
+          again, open the fingers and bring them together again.
+          Making a fist does not click. For a click, the fingers that do not
+          touch the thumb must stay open or relaxed.
+          You can make the same gesture with your hand turned sideways. Keep
+          at least part of the thumb and of the chosen finger visible.
+          Open your fingers naturally before the next click. Start the app
+          with --no-side-pinch to return to the earlier click behavior.
+Press,    Holding the left pinch is holding the left mouse button down.
+hold and  Hold it, move your hand and open your fingers at the target. This
+drag      selects text, moves a window by its title bar, resizes it from an
+          edge or corner, and drags files and icons.
+          Taking a window to the top edge of the screen maximizes it, to a
+          side edge it fills half of the screen (a Windows feature).
+          The pointer starts moving once your hand has moved about a third
+          of a palm size, so the small slips of a click never drag anything.
+          A slightly loosened grip while moving does not let go; open your
+          fingers to release. During a short tracking gap the held item
+          waits where it is. F9 pauses control and releases the button.
+          This applies while "Free drag" is on in Settings (the default).
+Free drag The "Free drag" switch in Settings turns holding on and off. When
+off       it is off, the left pinch only grabs window title bars and scroll
+          bars; on pages and files it only clicks. To select text in that
+          mode, hold the left pinch still over the text cursor until the
+          window shows "Move your hand to select", then move your hand.
+          Start the app in this mode with --no-free-drag.
+Scroll    Draw the short arc described below with your index finger.
+Copy      Bend your ring finger toward your palm and touch its tip with your
+          thumb tip. Keep the index, middle and little fingers open. A short
+          touch, like a click, is enough: Ctrl+C is sent. You do not need to
+          fold the finger completely; bending it at the knuckle is enough.
+Paste     Do the same with your little finger (index, middle and ring open):
+          Ctrl+V is sent. The shortcut goes to the window that currently has
+          the keyboard focus. While the touch lasts, the pointer stays still
+          and the shortcut is sent once. To repeat it, move your thumb
+          clearly away from the finger and touch again. The window shows
+          "Copied" or "Pasted". Turn these poses off with "Copy and paste
+          poses" in Settings, or start the app with --no-shortcuts.
+
+THE WINDOW
+
+The camera picture is on the left, with your hand joints drawn on it. The
+label in its top left corner shows the hand: green "Hand detected", yellow
+"Hand at the edge", red "No hand visible". The card under the picture names
+what your hand is doing right now, for example "Pointer follows your palm" or
+"Left click", with a short tip. The right side lists the hand gestures; the
+gear button at the top right replaces that list with Settings, and "Done"
+brings the list back. The status line at the bottom shows the frame rate and
+the hand tracking time, or a yellow warning when the camera or the processor
+is too slow.
+
+WHEN THE HAND LEAVES THE PICTURE
+
+When a fingertip or the wrist reaches the edge of the camera picture, the
+label turns yellow and a yellow bar marks that side of the picture: move your
+hand a little toward the middle. When the hand cannot be seen any more, the
+label turns red. While mouse control is on, a soft tick sounds when the hand
+reaches the edge and two falling notes when it is lost. Each sound plays once
+per event and at most every two seconds; a hand that disappears for less than
+half a second is not announced. No sound plays while control is paused or the
+click calibration runs. Turn the sounds off with "Sound alerts" in Settings.
+
+MINI CAMERA WINDOW
+
+While the ElMouse window is not the active window, for example when it is
+minimized and you work in another program, a small camera picture stays on
+top in the top right corner of the screen, like the picture of a video call.
+It shows your hand joints, the same yellow edge bar, a coloured frame (green:
+hand seen, yellow: at the edge, red: lost) and what the hand is doing. It
+never takes the keyboard focus and has no taskbar button, and clicks pass
+through it to the window below. When the pointer comes near it, it turns
+see-through, so a button under it (such as the close button of a maximized
+window) stays visible and clickable. It disappears as soon as you bring the
+ElMouse window to the front. In Settings, "Mini camera window" chooses "Top
+left", "Top right" or "Off".
+
+SETTINGS
+
+Language             Türkçe or English. The window changes at once.
+Pointer speed        Precise, Balanced or Fast (see below).
+Free drag            Holding the left pinch holds the left button (above).
+Reverse scrolling    Swaps the two scroll directions.
+Copy and paste poses The ring and little finger poses on or off.
+Mini camera window   Top left, Top right or Off.
+Sound alerts         The edge and lost sounds on or off.
+Click calibration    "Calibrate" and "Default" (see below).
+Intent assist (LFM3) The optional local model, with "Inspect frame" and
+                     "Files" (see the LFM3 section). Greyed out when no model
+                     was found.
+
+Every choice is kept for the next start, in settings-v1.json in your user
+profile (%LOCALAPPDATA%\ElMouse).
+
+CLICK CALIBRATION FOR YOUR HAND
+
+If your pinches are missed, open Settings and press "Calibrate". Open your
+palm in front of the camera. Following the window, bring first your thumb and
+index finger, then your thumb and middle finger together as far as you do in
+everyday use, and hold briefly. Open your palm between the two attempts and at
+the end. When the calibration is saved, start control with F8. No mouse
+commands are sent during calibration. "Cancel" cancels the current
+measurement. "Default" deletes the saved calibration. Only the numeric
+thresholds are stored, in your user profile on this computer.
+
+SCROLLING WITH A SHORT ARC
+
+Activate the tab or window you want to scroll. Move the pointer over its
+content. Point the index finger of your right or left hand forward and fold
+the other fingers loosely. While "Scroll ready · draw an arc" is shown, the
+pointer stays still. Draw an arc of about a quarter to a third of a turn with
+your index finger, watching the mirrored preview. A full turn or a perfect
+circle is not needed.
+
+Clockwise          The page scrolls down.
+Counter-clockwise  The page scrolls up.
+
+When you open your index finger out of a fist, that unfolding movement does not
+count as an arc; scrolling starts with the arc you draw after the finger is
+open. Scroll steps keep coming while you continue the arc. Stop your hand and
+scrolling stops. Fingers briefly overlapping in the image while scrolling do not
+start a click. Scrolling continues even if the tab changes its title while
+the page moves. Briefly open your palm to return to the pointer and clicks.
+"Reverse scrolling" in Settings swaps the two directions.
+
+MANAGING THE ELMOUSE WINDOW
+
+Move the pointer to the ElMouse title bar or onto the ElMouse name at the top
+of the window. Touch your thumb and index finger together and hold, move your
+hand and let go.
+To minimize, maximize or close the window, make a short hand click on the
+buttons of the Windows title bar.
+Tracking keeps running while the window is minimized. Restore ElMouse from the
+taskbar. If you minimize the window while control is paused, the hand model
+rests to spare the processor. The camera stays open and F8 starts tracking at
+once. While no hand is visible or control is paused, the hand model runs on
+every second frame. A new hand is still noticed immediately.
+ElMouse asks Windows not to throttle it, so it keeps full speed while minimized
+or behind a full-screen program.
+If you start ElMouse while it is already open, no second copy starts; the open
+window comes to the front.
+
+"Pointer speed" in Settings: "Precise", "Balanced" and "Fast". "Precise" gives
+finer movement for small targets. The faster you move your hand, the farther
+the pointer goes. When the hand or the picture is lost, the pointer stops and
+a held mouse button is released.
+
+CAMERA AND FRAME RATE
+
+The status line shows the frames per second (FPS) and the hand tracking time.
+25–30 FPS gives a smooth pointer and pinches that are not missed.
+ElMouse opens the camera with Windows Media Foundation first. The first picture
+can take a few seconds; meanwhile the window shows "Opening the camera". If no
+picture arrives within about ten seconds, DirectShow is tried.
+Some cameras lengthen the exposure under DirectShow and stay at 7–17 FPS. The
+backend in use is shown next to the FPS in the status line. If you close
+ElMouse and reopen it immediately, the camera may not be ready yet and the app
+may fall back to DirectShow. In that case close the app, wait a few seconds
+and open it again.
+
+To test the camera, in a Command Prompt:
+
+    .\ElMouse.exe --test-camera
+
+After a few seconds a small window shows the backend, the resolution, the FPS
+and the hand tracking time. When run from source with Python, the result is
+printed in the Command Prompt. If your camera works better with DirectShow,
+pass --camera-backend dshow; to use only Media Foundation, pass
+--camera-backend msmf.
+
+If the camera stays below 20 FPS, a yellow warning appears in the status line;
+most laptop cameras slow down in dim light, and more light usually helps. If
+hand tracking takes more than 30 ms per frame, the line says the processor
+cannot keep up. ElMouse then skips stale frames and always processes the
+newest one, so pointer lag does not build up; closing other heavy programs and
+setting the Windows power mode to "Best performance" still helps keep clicks
+from being missed.
+
+MORE THAN ONE CAMERA
+
+If the computer has more than one camera, the bottom right of the camera
+picture shows the name of the camera in use. Click it to open the next
+camera. The selected camera is kept for the next start together with the
+choices in Settings. To start with a particular camera from the command line:
+
+    .\ElMouse.exe --camera 1
+
+DISPLAY SCALE
+
+The ElMouse window is sized for Windows' display scale (for example 125–200%
+on laptops) and its texts are drawn sharply at that scale. The window rescales
+when you move it to a monitor with a different scale. The mini camera window
+follows the scale of the main display.
+
+IF THE CAMERA DOES NOT OPEN
+
+The "Camera permissions" button in the camera area opens the Windows
+settings. Check that desktop apps may access the camera. If another app is
+using the camera, close it and press "Try again". If the wrong camera opened,
+click the camera name at the bottom right of the picture.
+
+Use --no-mirror to turn off the mirrored view. Set the starting speed with
+--sensitivity slow, normal or fast.
+
+LOCAL LFM3-VL-2B
+
+If you use the ready-made package, unpack the two LFM3 zips from the Releases
+page (ElMouse-LFM3-...-1-sunucu.zip and ...-2-model.zip) into the folder that
+contains ElMouse.exe; the LFM3 folder must end up next to ElMouse.exe.
+ElMouse finds an LFM3 folder in its own folder or in the folder above it by
+itself. The model runs on a graphics card with Vulkan support, otherwise on
+the processor.
+The "Files" button in Settings opens the folder that was found in File
+Explorer. Settings also shows the total size of the two GGUF files.
+The default version is the Q8_0 language weights with the F16 image component.
+With "Intent assist (LFM3)" on, the model loads in the background when you
+start mouse control, and a first inference is prepared with a blank test
+picture. If loading fails, it is tried again at the next F8 start. The first
+start after unpacking can take up to a minute and a half while an antivirus
+program checks the new files; the pointer and clicks work meanwhile.
+The "Inspect frame" button starts the model in the background if needed and
+sends the area around the hand to the local model. The picture is not saved.
+The first inspection can take longer while the model loads. When ElMouse
+closes, even unexpectedly, the model process it started closes too.
+
+With intent assist on, when two fingers are seen approaching each other but
+the pinch stays weak, LFM3 looks at a close-up of the hand. The approaching
+finger pair decides the left or right button. The model only confirms whether
+it sees a pinch; it is asked to report poses such as an open hand, a fist or a
+thumbs-up as "other". A confirmation is only used while the same gesture goes
+on at the same target. The pointer, clear pinches and the turning direction of
+the arc are computed instantly from the local hand joints.
+The app does not save camera pictures. The content of the tab is never sent to
+the model.
+
+With intent assist on and the model loaded, LFM3 also checks every hand that
+newly appears in front of the camera. When a hand first appears, the pointer
+already waits a short moment (0.2 s) before following it; meanwhile the model
+looks at a close-up of the hand. If a pillow or another object in the
+background is mistaken for a hand, the model notices, the object does not move
+the pointer, and the window shows "LFM3: the object in the picture is not a
+hand". If the model wrongly rejects your real hand, it is asked again one
+second later. If the answer is late or intent assist is off, the hand joints
+decide.
+
+If you move the app elsewhere, copy the LFM3 folder next to ElMouse.exe or
+give its path with --lfm-dir.
+No internet connection is needed while mouse control and the local model run.
+
+To use another local API that is already running, pass
+--lfm-url http://127.0.0.1:8080/v1. If needed, give the model id with
+--lfm-model and the key with the ELMOUSE_LFM_TOKEN environment variable. If
+the server does not accept the llama.cpp grammar field, ElMouse notices and
+repeats the request without grammar.
+
+SOURCE CODE
+
+The Kaynak (source) folder holds the Python files for Windows x64 and
+Python 3.12. The GPLv3 license of the ElMouse source code is in the LICENSE
+file. The license of the hand tracking model is in the assets folder. See
+README.md for setup and the other components, and CHANGELOG.md for the
+changes in this version.
+
+    python -m pip install -r .\Kaynak\requirements.txt
+    python .\Kaynak\elmouse.py
+
+    python .\Kaynak\elmouse.py --test-camera
+    python .\Kaynak\elmouse.py --test-image .\hand.jpg --lfm-samples 2
+
+To compare other local weights, use --lfm-quant q4 or --lfm-quant bf16. The
+model files must be in the LFM3 folder.

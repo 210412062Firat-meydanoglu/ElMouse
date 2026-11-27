@@ -1,0 +1,293 @@
+ELMOUSE · WINDOWS x64
+======================
+English user guide: GUIDE.txt
+
+Pencere Türkçe veya İngilizce kullanılabilir. Türkçe Windows'ta Türkçe,
+diğerlerinde İngilizce açılır. Dili sağ üstteki dişli düğmesinden Ayarlar →
+Dil ile değiştirebilir veya uygulamayı --language tr ya da en ile
+başlatabilirsiniz.
+
+Windows paketindeki ElMouse.exe dosyasını açın.
+assets ve _internal klasörlerini ElMouse.exe ile birlikte tutun.
+F8 veya Başlat düğmesi fare denetimini başlatır ya da duraklatır. F9 her
+zaman duraklatır. ElMouse penceresi odaktayken Esc uygulamayı kapatır.
+
+İmleç     Elinizi rahatça açık tutup avucunuzu hareket ettirin.
+          Elinizi kapatın, yerini değiştirin ve tekrar açın.
+          İmleç yerinde kalır ve yeni el konumundan hareket eder.
+Sol tık   Başparmak ile işaret parmağını rahatça yaklaştırıp ayırın.
+Çift tık  Sol tık yapın ve parmaklarınızı açtıktan sonra 1,2 saniye içinde
+          yeniden sol tık yapın. Windows'un beklediği hız (0,5 sn) gerekmez.
+          İlk tıktan sonra imleç o noktada bekler; elinizin hafifçe kayması
+          onu oynatmaz, böylece ikinci tık aynı yere düşer. Elinizi belirgin
+          biçimde kaydırırsanız imleç yeniden hareket eder ve sonraki tık ayrı
+          bir tık olur. İkinci tık parmaklarınızı açtığınızda gönderilir.
+          Pencere başlığında çift tık pencereyi büyütür veya eski boyutuna
+          getirir, dosyada açar, metinde kelimeyi seçer. Bir tıktan hemen
+          sonra aynı yerde basılı tutup elinizi taşırsanız çift tık değil,
+          normal sürükleme olur. Aynı yere bu kadar kısa sürede iki ayrı tık
+          yapmak da çift tık sayılır; düğmelerde bu yine iki tıkla aynıdır.
+Sağ tık   Aynı hareketi başparmak ile orta parmakla yapın.
+          Sayfa üzerinde tık, sıkıştırma doğrulanınca gerçekleşir. Aynı
+          parmakları kapalı tutmak ikinci bir tık üretmez. Yeniden tıklamak
+          için parmakları ayırıp tekrar yaklaştırın.
+          Elinizi yumruk yapmak tık sayılmaz. Tık için başparmakla
+          birleşmeyen parmaklar açık ya da rahat kalmalıdır.
+          Elinizi yan tutarken de aynı hareketi yapabilirsiniz. Başparmak
+          ve seçtiğiniz parmağın en azından bir kısmı görünür kalsın.
+          Yeni bir tık için parmaklarınızı doğal biçimde ayırın. Önceki
+          tık davranışına dönmek için --no-side-pinch ile başlatabilirsiniz.
+Basılı    Sol sıkıştırmayı tutmak, farenin sol tuşunu basılı tutmaktır.
+tut ve    Tutup elinizi taşıyın, hedefte parmaklarınızı ayırın. Böylece
+sürükle   metin seçer, pencereyi başlığından taşır, kenarından veya
+          köşesinden büyütüp küçültür, dosya ve simge sürüklersiniz.
+          Pencereyi ekranın üst kenarına götürmek tam ekran yapar, yan
+          kenarlara götürmek ekranın yarısına yerleştirir (Windows özelliği).
+          İmleç, eliniz avuç boyunun yaklaşık üçte biri kadar kaydığında
+          harekete geçer. Böylece tık sırasındaki küçük kaymalar bir şeyi
+          sürüklemez. Taşırken parmakların biraz gevşemesi bırakmaz;
+          bırakmak için parmaklarınızı açın. Kısa bir takip kesintisinde
+          tutulan öğe yerinde bekler. F9 denetimi duraklatır ve tuşu bırakır.
+          Bu, Ayarlar'da Serbest sürükleme açıkken (varsayılan) böyledir.
+Serbest   Ayarlar'daki Serbest sürükleme anahtarı basılı tutmayı açıp
+sürükleme kapatır. Kapalıyken sol sıkıştırma yalnızca pencere başlığını ve
+kapalı    kaydırma çubuğunu tutar; sayfa ve dosyalar üzerinde yalnızca tıklar.
+          Metin seçmek için o zaman yazı imleci üzerinde sol sıkıştırmayı
+          pencerede “Seçmek için elini taşı” görünene kadar sabit tutun,
+          sonra elinizi taşıyın. Uygulamayı bu modda başlatmak için
+          --no-free-drag seçeneğini kullanabilirsiniz.
+Kaydır    İşaret parmağınızla aşağıda tarif edilen kısa yayı çizin.
+Kopyala   Yüzük parmağınızı avucunuza doğru bükün ve başparmağınızın
+          ucunu onun ucuna dokundurun. İşaret, orta ve serçe parmak açık
+          kalsın. Tık yapar gibi kısa bir dokunuş yeter: Ctrl+C gönderilir.
+          Parmağı tamamen bükmeniz gerekmez; boğumundan eğmeniz yeter.
+Yapıştır  Aynısını serçe parmağınızla yapın (işaret, orta ve yüzük açık):
+          Ctrl+V gönderilir. Kısayol, klavyenin o an yazdığı pencereye
+          gider. Dokunuş sürerken imleç durur ve kısayol bir kez gönderilir.
+          Tekrar için başparmağınızı parmaktan belirgin biçimde uzaklaştırıp
+          yeniden dokundurun. Pencerede “Kopyalandı” veya “Yapıştırıldı”
+          görünür. Bu pozları Ayarlar'daki Kopyala-yapıştır pozları
+          anahtarıyla kapatabilir veya --no-shortcuts ile başlatabilirsiniz.
+
+PENCERE
+
+Kamera görüntüsü soldadır; el eklemleriniz üzerine çizilir. Görüntünün sol
+üstündeki etiket eli gösterir: yeşil “El algılandı”, sarı “El kenarda”,
+kırmızı “El görünmüyor”. Görüntünün altındaki kart, elinizin o an ne
+yaptığını (ör. “Avuçla yönlendir” veya “Sol tık”) kısa bir ipucuyla yazar.
+Sağ tarafta el hareketlerinin listesi durur; sağ üstteki dişli düğmesi bu
+listenin yerine Ayarlar'ı açar, “Bitti” listeyi geri getirir. En alttaki
+durum satırı kare hızını ve el takibinin süresini, kamera veya işlemci
+yetişmediğinde de sarı bir uyarıyı gösterir.
+
+ELİNİZ GÖRÜNTÜDEN ÇIKARKEN
+
+Bir parmak ucu veya bilek kamera görüntüsünün kenarına gelince etiket sarıya
+döner ve görüntünün o kenarında sarı bir çizgi belirir: elinizi biraz ortaya
+alın. El artık görünmüyorsa etiket kırmızı olur. Fare denetimi açıkken el
+kenara gelince yumuşak bir tık sesi, el kaybolunca iki alçalan nota çalar.
+Her ses olay başına bir kez ve en fazla iki saniyede bir çalar; yarım
+saniyeden kısa süren kayıplar duyurulmaz. Denetim duraklatılmışken veya tık
+ayarı sürerken ses çalmaz. Sesleri Ayarlar'daki Sesli uyarılar ile
+kapatabilirsiniz.
+
+MİNİ KAMERA PENCERESİ
+
+ElMouse penceresi etkin pencere değilken (ör. küçültüp başka bir programda
+çalışırken) ekranın sağ üst köşesinde, görüntülü görüşmelerdeki gibi küçük
+bir kamera görüntüsü hep üstte durur. El eklemlerinizi, aynı sarı kenar
+çizgisini, renkli bir çerçeveyi (yeşil: el görünüyor, sarı: kenarda, kırmızı:
+kayboldu) ve elin ne yaptığını gösterir. Klavye odağını hiç almaz, görev
+çubuğunda düğmesi yoktur ve tıklamalar içinden geçip alttaki pencereye
+ulaşır. İmleç yaklaşınca saydamlaşır; altındaki düğme (ör. tam ekran bir
+pencerenin kapatma düğmesi) görünür ve tıklanabilir kalır. ElMouse penceresini
+öne getirdiğinizde kaybolur. Ayarlar'daki Mini kamera penceresi seçeneğiyle
+“Sol üst”, “Sağ üst” veya “Kapalı” seçebilirsiniz.
+
+AYARLAR
+
+Dil                       Türkçe veya English. Pencere hemen değişir.
+İmleç hızı                Hassas, Dengeli veya Hızlı (aşağıya bakın).
+Serbest sürükleme         Sol sıkıştırmayı tutmak sol tuşu basılı tutar.
+Ters kaydırma             İki kaydırma yönünü değiştirir.
+Kopyala-yapıştır pozları  Yüzük ve serçe parmak pozlarını açar/kapatır.
+Mini kamera penceresi     Sol üst, Sağ üst veya Kapalı.
+Sesli uyarılar            Kenar ve kayıp seslerini açar/kapatır.
+Elinize göre tık ayarı    “Tık ayarı” ve “Varsayılan” (aşağıya bakın).
+Niyet desteği (LFM3)      İsteğe bağlı yerel model; “Kareyi incele” ve
+                          “Dosyalar” ile (LFM3 bölümüne bakın). Model
+                          bulunamadıysa soluk görünür.
+
+Her seçim bir sonraki açılışta da kullanılır; kullanıcı profilinde
+(%LOCALAPPDATA%\ElMouse) settings-v1.json dosyasında saklanır.
+
+ELİNİZE GÖRE TIK AYARI
+
+Sıkıştırmalarınız kaçıyorsa Ayarlar'ı açıp “Tık ayarı”na basın. Kamera
+karşısında avucunuzu açın. Penceredeki yönlendirmeyle önce başparmak ve
+işareti, ardından başparmak ve orta parmağı günlük kullanımda yapacağınız
+kadar yaklaştırıp kısa süre tutun. İki deneme arasında ve sonunda avucunuzu
+açın. Ayar kaydedildiğinde F8 ile denetimi başlatın. Ayar sırasında fare
+komutu gönderilmez. “Vazgeç” o anki ölçümü iptal eder. “Varsayılan” kayıtlı
+ayarı siler. Yalnızca sayısal eşikler bu bilgisayardaki kullanıcı profilinde
+saklanır.
+
+KISA YAYLA SAYFAYI KAYDIRMA
+
+Kaydıracağınız sekmeyi veya pencereyi etkinleştirin. İmleci içeriğin
+üzerine getirin. Sağ veya sol elinizin işaret parmağını ileri uzatın,
+öteki parmakları rahatça bükün. “Kaydırma hazır · Yay çiz” görünürken imleç
+sabit kalır. İşaret parmağınızla, ayna önizlemesine bakarak yaklaşık çeyrek
+ile üçte bir tur kadar yay çizin. Tam tur veya kusursuz bir daire gerekmez.
+
+Saat yönü       Sayfa aşağı kayar.
+Saat yönü tersi Sayfa yukarı kayar.
+
+Yumruktan işaret parmağını açtığınızda parmağın açılma hareketi yay
+sayılmaz; kaydırma, parmak açıldıktan sonra çizdiğiniz yayla başlar.
+Yayı sürdürdükçe kaydırma adımları gelir. Elinizi durdurunca kaydırma
+durur. Kaydırma sırasında parmakların görüntüde kısa süreli üst üste
+gelmesi tıklama başlatmaz. Sayfa kaydırılırken sekmenin başlığı değişse de
+kaydırma kesilmez. İmlece ve tıklamaya dönmek için avucunuzu kısaca açın.
+Ayarlar'daki “Ters kaydırma” iki yönü değiştirir.
+
+ELMOUSE PENCERESİNİ YÖNETME
+
+İmleci ElMouse başlık çubuğuna veya pencerenin üstündeki ElMouse adının
+üzerine getirin. Başparmak ve işaret parmağınızı birbirine dokundurup tutun,
+elinizi taşıyın ve bırakın.
+Pencereyi küçültmek, büyütmek veya kapatmak için Windows başlık çubuğundaki
+düğmelere kısa bir el tıklaması yapın.
+Küçültülmüşken takip çalışır. Görev çubuğundan ElMouse’u geri açabilirsiniz.
+Denetim duraklatılmışken pencereyi küçültürseniz el modeli işlemciyi
+yormamak için dinlenir. Kamera açık kalır ve F8 takibi hemen başlatır.
+El kamerada görünmüyorsa veya denetim duraklatılmışsa el modeli iki karede
+bir çalışır. Yeni bir el yine anında fark edilir.
+ElMouse, simge durumundayken veya tam ekran bir programın arkasında kalırken
+de tam hızda çalışması için Windows'tan güç kısıtlaması uygulanmamasını ister.
+ElMouse zaten açıkken yeniden açarsanız ikinci bir kopya başlamaz, açık
+olan pencere öne gelir.
+
+Ayarlar'daki İmleç hızı: Hassas, Dengeli ve Hızlı. Hassas, küçük hedeflerde
+daha ince hareket sağlar. Elinizi daha hızlı hareket ettirdiğinizde imleç
+daha uzağa gider. El veya görüntü kaybolduğunda imleç durur ve basılı fare
+düğmesi bırakılır.
+
+KAMERA VE KARE HIZI
+
+Durum satırı saniyedeki kare sayısını (FPS) ve el takibinin süresini
+gösterir. Akıcı bir imleç ve kaçmayan sıkıştırmalar için 25–30 FPS
+hedeflenir. ElMouse kamerayı önce Windows Media Foundation ile açar. İlk
+görüntü birkaç saniye sürebilir; bu sırada pencerede “Kamera açılıyor” yazar.
+Görüntü yaklaşık on saniyede gelmezse DirectShow denenir. Bazı kameralar
+DirectShow'da pozlamayı uzatır ve 7–17 FPS'de kalır. Kullanılan arka uç
+durum satırında FPS'nin yanında yazar. ElMouse'u kapatıp hemen yeniden
+açtığınızda kamera henüz hazır olmayabilir ve DirectShow'a düşülebilir.
+Bu durumda uygulamayı kapatın, birkaç saniye bekleyip yeniden açın.
+
+Kamerayı sınamak için Komut İstemi'nde:
+
+    .\ElMouse.exe --test-camera
+
+Birkaç saniye sonra küçük bir pencere arka ucu, çözünürlüğü, FPS'yi ve
+el takibi süresini gösterir. Python ile kaynaktan çalıştırıldığında sonuç
+Komut İstemi'ne yazılır. Kameranız
+DirectShow ile daha iyi çalışıyorsa --camera-backend dshow, yalnızca Media
+Foundation kullanmak için --camera-backend msmf verin.
+
+Kamera 20 FPS'in altında kalırsa durum satırında sarı bir uyarı çıkar; çoğu
+dizüstü kamerası loş ışıkta yavaşlar, ortamı aydınlatmak genellikle yeter.
+El takibi kare başına 30 ms'yi aşarsa işlemcinin yetişmediği yazar. Bu
+durumda ElMouse eski kareleri atlayıp her zaman en yenisini işler, imleç
+gecikmesi birikmez; yine de diğer ağır programları kapatmak ve Windows güç
+modunu "En iyi performans" yapmak tıkların kaçmamasına yardım eder.
+
+BİRDEN FAZLA KAMERA
+
+Bilgisayarda birden fazla kamera varsa kamera görüntüsünün sağ altında
+kullanılan kameranın adı görünür. Üzerine tıklayınca sıradaki kamera açılır.
+Seçtiğiniz kamera, Ayarlar'daki seçimlerle birlikte bir sonraki açılışta da
+kullanılır. Komut satırından belirli bir kamerayla başlatmak için:
+
+    .\ElMouse.exe --camera 1
+
+EKRAN ÖLÇEĞİ
+
+ElMouse penceresi Windows'un ekran ölçeğine (ör. dizüstülerde %125–200)
+göre boyutlanır ve yazılar o ölçekte keskin çizilir. Pencere farklı ölçekli
+bir monitöre taşındığında yeniden ölçeklenir. Mini kamera penceresi ana
+ekranın ölçeğine uyar.
+
+KAMERA AÇILMAZSA
+
+Kamera alanındaki “Kamera izinleri” düğmesi Windows ayarlarını açar.
+Masaüstü uygulamalarının kamera erişimini kontrol edin. Kamerayı kullanan
+başka bir uygulama varsa kapatın ve “Yeniden dene”ye basın. Yanlış kamera
+açıldıysa görüntünün sağ altındaki kamera adına tıklayın.
+
+Ayna görünümünü kapatmak için --no-mirror seçeneğini kullanabilirsiniz.
+Başlangıç hassasiyeti --sensitivity slow, normal veya fast ile ayarlanabilir.
+
+YEREL LFM3-VL-2B
+
+Hazır paketi kullanıyorsanız Releases bölümündeki iki LFM3 zip'ini
+(ElMouse-LFM3-...-1-sunucu.zip ve ...-2-model.zip) ElMouse.exe'nin bulunduğu
+klasörün içine çıkarın; LFM3 klasörü ElMouse.exe'nin yanında durmalıdır.
+ElMouse, kendi klasöründeki veya bir üst klasördeki LFM3 klasörünü otomatik
+bulur. Model Vulkan destekli ekran kartında, yoksa işlemcide çalışır.
+Ayarlar'daki “Dosyalar” düğmesi bulunan klasörü Dosya Gezgini’nde açar.
+Bulunan iki GGUF dosyasının toplam boyutu da Ayarlar'da gösterilir.
+Varsayılan sürüm Q8_0 dil ağırlığı ve F16 görüntü bileşenidir.
+Niyet desteği açıksa fare denetimini başlattığınızda model arka planda
+yüklenir ve boş bir deneme görüntüsüyle ilk çıkarım hazırlanır. Yükleme
+başarısız olursa bir sonraki F8 başlatmasında yeniden denenir. Paketi
+açtıktan sonraki ilk başlatma, antivirüs programı yeni dosyaları denetlerken
+bir buçuk dakikaya kadar sürebilir; bu sırada imleç ve tıklar çalışır.
+“Kareyi incele” düğmesi, gerekirse modeli arka planda başlatır ve elin
+çevresindeki alanı yerel modele gönderir. Görüntü kaydedilmez. İlk inceleme
+modelin yüklenmesi nedeniyle daha uzun sürebilir. ElMouse kapandığında,
+beklenmedik biçimde kapansa bile, başlattığı model süreci de kapanır.
+
+Niyet desteği açıkken, iki parmağın birbirine yaklaştığı görülüp
+sıkıştırma zayıf kaldığında LFM3 elin yakın görüntüsünü değerlendirir.
+Yaklaşan parmak çifti sol veya sağ tuşu belirler. Model yalnızca bir
+sıkıştırma görüp görmediğini onaylar; açık el, yumruk veya başparmak
+yukarı gibi pozları “diğer” olarak bildirmesi istenir. Onay ancak
+aynı hareket aynı hedefte sürüyorsa kullanılır. İmleç, belirgin
+sıkıştırmalar ve yayın dönüş yönü yerel el eklemlerinden anlık hesaplanır.
+Uygulama kamera görüntüsünü kaydetmez. Sekmenin içeriği modele gönderilmez.
+
+Niyet desteği açıkken ve model yüklüyken LFM3 kamerada yeni beliren her
+eli de doğrular. Bir el ilk göründüğünde imleci sürmeden önce zaten kısa bir
+süre (0,2 sn) bekler; model bu sırada elin yakın görüntüsüne bakar. Arkadaki
+bir yastık veya başka bir nesne el sanılırsa model bunu fark eder, nesne
+imleci oynatmaz ve pencerede “LFM3: Kameradaki nesne el değil” yazar. Model
+gerçek elinizi yanlışlıkla reddederse bir saniye sonra yeniden sorulur. Model
+yanıtı gecikirse veya Niyet desteği kapalıysa karar el eklemlerine kalır.
+
+Uygulamayı başka bir konuma taşırsanız LFM3 klasörünü ElMouse.exe’nin
+yanına kopyalayın veya --lfm-dir ile klasörün yolunu verin.
+Fare denetimi ve yerel model çalışırken internet bağlantısı gerekmez.
+
+İsteğe bağlı olarak halihazırda çalışan başka bir yerel API kullanmak için
+--lfm-url http://127.0.0.1:8080/v1 verin. Gerekirse --lfm-model ve
+ELMOUSE_LFM_TOKEN ortam değişkeniyle model kimliğini ve anahtarı belirtin.
+Sunucu llama.cpp dilbilgisi (grammar) alanını kabul etmezse ElMouse bunu
+fark eder ve isteği dilbilgisi olmadan yineler.
+
+KAYNAK KODU
+
+Kaynak klasöründe Windows x64 ve Python 3.12 için Python dosyaları vardır.
+ElMouse kaynak kodunun GPLv3 lisansı LICENSE dosyasındadır. El takip modelinin
+lisansı assets klasöründedir. Kurulum ve diğer bileşenler için README.tr.md'ye,
+bu sürümdeki değişiklikler için CHANGELOG.md'ye bakın.
+
+    python -m pip install -r .\Kaynak\requirements.txt
+    python .\Kaynak\elmouse.py
+
+    python .\Kaynak\elmouse.py --test-camera
+    python .\Kaynak\elmouse.py --test-image .\el.jpg --lfm-samples 2
+
+Farklı yerel ağırlıklarla karşılaştırma için --lfm-quant q4 veya
+--lfm-quant bf16 seçeneğini kullanabilirsiniz. Model dosyaları
+LFM3 klasöründe bulunmalıdır.
