@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.build/
+dist/
+build/
+outputs/
+LFM3/
+_internal/
+*.gguf
+*.exe
+*.dll
+*.zip
+.env
+clicks-v1.json
+Python-LICENSE.txt
