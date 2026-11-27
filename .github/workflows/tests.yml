@@ -1,0 +1,35 @@
+# Runs the unit tests on Windows (the only platform ElMouse supports) for every
+# push and pull request. No camera, model files or network service is needed:
+# camera, mouse and LFM3 are replaced by test doubles, and the Win32 tests
+# create their own windows.
+name: Testler
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Kaynak/requirements.txt
+
+      - name: Bağımlılıkları kur
+        run: python -m pip install -r Kaynak/requirements.txt
+
+      - name: Testleri çalıştır
+        env:
+          PYTHONPATH: ${{ github.workspace }}\Kaynak
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
