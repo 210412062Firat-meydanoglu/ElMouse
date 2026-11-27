@@ -1,0 +1,4 @@
+# Store text with LF in the repository; Git converts line endings on checkout.
+* text=auto
+*.task binary
+*.gguf binary
