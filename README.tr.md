@@ -2,13 +2,13 @@
 
 **Türkçe** · [English](README.md)
 
-ElMouse, Windows'ta kameraya gösterdiğiniz tek elle imleci hareket ettirmenizi, tıklamanızı, pencere taşımanızı ve sayfayı kaydırmanızı sağlar. Kurulumdan sonra internet bağlantısı gerekmez. El takibi bilgisayarda çalışır. Uygulama kamera görüntülerini kaydetmez.
+ElMouse, Windows'ta kameraya gösterdiğiniz tek elle imleci hareket ettirmenizi, tıklamanızı, pencere taşımanızı, sayfayı kaydırmanızı ve kopyala-yapıştır yapmanızı sağlar. Kurulumdan sonra internet bağlantısı gerekmez. El takibi bilgisayarda çalışır. Uygulama kamera görüntülerini kaydetmez.
 
 Pencere Türkçe ve İngilizce kullanılabilir. Türkçe Windows'ta Türkçe, diğerlerinde İngilizce açılır; dili sağ üstteki dişli düğmesinden **Ayarlar → Dil** ile değiştirebilirsiniz.
 
 ## Windows'ta çalıştırma
 
-**Hazır paket:** GitHub sayfasındaki **Releases** bölümünden `ElMouse-Windows-x64` zip dosyasını indirin, bir klasöre çıkarın ve `ElMouse.exe`'yi çalıştırın. Windows 10 veya 11 (64 bit) ve bir web kamerası yeterlidir; Python kurmanız gerekmez. `_internal` ve `assets` klasörleri `ElMouse.exe`'nin yanında kalmalıdır. İsteğe bağlı yerel model LFM3 ayrı iki paket olarak gelir (aşağıya bakın). Paket dijital olarak imzalı olmadığı için Windows ilk açılışta "Windows bilgisayarınızı korudu" uyarısı gösterebilir. Bu durumda **Ek bilgi**'ye, ardından **Yine de çalıştır**'a basın. İndirdiğiniz dosyanın değişmediğini, Releases'taki `ElMouse-1.1.0-SHA256SUMS.txt` dosyasındaki özetle PowerShell'de `Get-FileHash .\dosya.zip` çıktısını karşılaştırarak denetleyebilirsiniz.
+**Hazır paket:** GitHub sayfasındaki **Releases** bölümünden `ElMouse-Windows-x64` zip dosyasını indirin, bir klasöre çıkarın ve `ElMouse.exe`'yi çalıştırın. Windows 10 veya 11 (64 bit) ve bir web kamerası yeterlidir; Python kurmanız gerekmez. `_internal` ve `assets` klasörleri `ElMouse.exe`'nin yanında kalmalıdır. İsteğe bağlı yerel model LFM3 ayrı iki paket olarak gelir (aşağıya bakın). Paket dijital olarak imzalı olmadığı için Windows ilk açılışta "Windows bilgisayarınızı korudu" uyarısı gösterebilir. Bu durumda **Ek bilgi**'ye, ardından **Yine de çalıştır**'a basın. İndirdiğiniz dosyanın değişmediğini, Releases'taki `ElMouse-1.1.1-SHA256SUMS.txt` dosyasındaki özetle PowerShell'de `Get-FileHash .\dosya.zip` çıktısını karşılaştırarak denetleyebilirsiniz.
 
 **Kaynaktan:** Windows x64, kamera ve 64 bit Python 3.12 gerekir. Proje klasöründe PowerShell'i açıp şu komutları çalıştırın.
 
@@ -70,7 +70,7 @@ Kamera 20 FPS'in altında kalırsa veya el takibi kare başına 30 ms'yi aşarsa
 
 İmleç, tık, pencere taşıma, kaydırma ve kopyala-yapıştır için pakete dahil MediaPipe el takip modeli yeterlidir. Liquid AI'ın LFM3-VL-2B modeli ek bir denetim katar: kamerada beliren yeni bir şeyin gerçekten el olup olmadığına bakar ve zayıf kalan sıkıştırmaları onaylar. Model de bilgisayarda çalışır, internet gerekmez. Vulkan destekli bir ekran kartında çalışır; uygun kart yoksa işlemcide, daha yavaş çalışır.
 
-**Hazır paketle:** Releases bölümünden iki ek dosyayı indirin: `ElMouse-LFM3-1.1.0-1-sunucu.zip` (llama.cpp ve görüntü bileşeni, yaklaşık 330 MB) ve `ElMouse-LFM3-1.1.0-2-model.zip` (dil modeli, yaklaşık 1,8 GB). GitHub'da tek bir dosya en fazla 2 GiB olabildiği için model iki pakete bölündü. İkisini de `ElMouse.exe`'nin bulunduğu klasörün **içine** çıkarın: içlerinden çıkan `LFM3` klasörü `ElMouse.exe`'nin yanında durmalı. ElMouse modeli bir sonraki açılışta kendiliğinden bulur.
+**Hazır paketle:** Releases bölümünden iki ek dosyayı indirin: `ElMouse-LFM3-1.1.1-1-sunucu.zip` (llama.cpp ve görüntü bileşeni, yaklaşık 330 MB) ve `ElMouse-LFM3-1.1.1-2-model.zip` (dil modeli, yaklaşık 1,8 GB). GitHub'da tek bir dosya en fazla 2 GiB olabildiği için model iki pakete bölündü. İkisini de `ElMouse.exe`'nin bulunduğu klasörün **içine** çıkarın: içlerinden çıkan `LFM3` klasörü `ElMouse.exe`'nin yanında durmalı. ElMouse modeli bir sonraki açılışta kendiliğinden bulur.
 
 **Kaynaktan:** Aşağıdaki iki dosyayı ve Windows x64 için görsel girişi destekleyen güncel bir llama.cpp dağıtımını proje kökündeki `LFM3` klasörüne yerleştirin. `llama-server.exe` ile birlikte dağıtılan DLL'leri aynı klasörde tutun.
 
@@ -108,7 +108,7 @@ ElMouse'un özgün kaynak kodu, testleri ve belgeleri GNU General Public License
 
 Depoda bulunan `assets/hand_landmarker.task`, Google'ın MediaPipe Hand Landmarker (Full) modelidir. Dosya, üreticinin yayımladığı sürümle aynı SHA-256 değerine sahiptir ve Apache License 2.0 ile dağıtılır. [Model kaynağı ve SHA-256](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full/blob/main/hand_landmarker.task) · [Paketle verilen lisans metni](assets/MediaPipe-LICENSE.txt)
 
-Releases'taki LFM3 paketleri, Liquid AI'ın ve llama.cpp'nin yayımladığı dosyaları değiştirilmeden ve lisans metinleriyle birlikte içerir. LFM3 ağırlıkları LFM Open License v1.0 ile dağıtılır (`LFM3\LFM3-LICENSE.txt`): ücretsiz kullanılabilir, kopyalanabilir ve dağıtılabilir; dağıtırken lisans metni de verilmelidir. Yıllık geliri 10 milyon ABD dolarını aşan kuruluşların ticari kullanımı bu lisansın kapsamında değildir. llama.cpp MIT lisansıyla dağıtılır (`LFM3\llama.cpp-LICENSE.txt`). [Liquid AI lisansı](https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/blob/main/LICENSE) · [llama.cpp lisansı](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE)
+Releases'taki LFM3 paketleri, Liquid AI'ın ve llama.cpp'nin yayımladığı dosyaları değiştirilmeden ve lisans metinleriyle birlikte içerir. LFM3 ağırlıkları LFM Open License v1.0 ile dağıtılır (`LFM3\LFM3-LICENSE.txt`): ücretsiz kullanılabilir, kopyalanabilir ve dağıtılabilir; dağıtırken lisans metni de verilmelidir. Yıllık geliri 10 milyon ABD dolarını aşan kuruluşların ticari kullanımı bu lisansın kapsamında değildir. llama.cpp MIT lisansıyla (`LFM3\llama.cpp-LICENSE.txt`), `libomp.dll` ise LLVM istisnalarıyla Apache License 2.0 kapsamında (`LFM3\libomp-Apache-2.0-LICENSE.txt`) dağıtılır. [Liquid AI lisansı](https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/blob/main/LICENSE) · [llama.cpp lisansı](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) · [LLVM lisansı](https://llvm.org/LICENSE.txt)
 
 ## Yerel Windows paketini üretme
 

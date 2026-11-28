@@ -94,7 +94,7 @@ class PreviewWindow:
         self.press = None
         self.info = BitmapInfo(40, width, -height, 1, 24)
         self.user = user = c.WinDLL("user32", use_last_error=True)
-        gdi = c.WinDLL("gdi32", use_last_error=True)
+        self.gdi = gdi = c.WinDLL("gdi32", use_last_error=True)
         kernel = c.WinDLL("kernel32", use_last_error=True)
         self.instance = api(kernel, "GetModuleHandleW", w.HINSTANCE, w.LPCWSTR)(None)
         self.proc = WindowProc(self._dispatch)
@@ -111,8 +111,8 @@ class PreviewWindow:
         self.invalidate = api(user, "InvalidateRect", w.BOOL, w.HWND, c.POINTER(w.RECT), w.BOOL)
         self.fill = api(user, "FillRect", c.c_int, w.HDC, c.POINTER(w.RECT), w.HBRUSH)
         # The bars around the picture take the window's own background colour.
-        self.background = (api(gdi, "CreateSolidBrush", w.HBRUSH, w.DWORD)(colorref(background))
-                           or api(gdi, "GetStockObject", w.HBRUSH, c.c_int)(4))
+        self.custom_brush = api(gdi, "CreateSolidBrush", w.HBRUSH, w.DWORD)(colorref(background))
+        self.background = self.custom_brush or api(gdi, "GetStockObject", w.HBRUSH, c.c_int)(4)
         self.foreground_window = api(user, "GetForegroundWindow", w.HWND)
         self.stretch = api(
             gdi, "StretchDIBits", c.c_int, w.HDC, *(c.c_int,) * 8, c.c_void_p,
@@ -158,7 +158,7 @@ class PreviewWindow:
         if not self.hwnd:
             raise c.WinError(c.get_last_error())
         dark_frame(self.hwnd, background, text)
-        icons = load_icon(icon, user)
+        self.icons = icons = load_icon(icon, user)
         if icons:
             send = api(user, "SendMessageW", w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
             send(self.hwnd, 0x0080, 1, icons[0])  # WM_SETICON, ICON_BIG
@@ -381,6 +381,15 @@ class PreviewWindow:
         api(self.user, "UnregisterClassW", w.BOOL, w.LPCWSTR, w.HINSTANCE)(
             self.CLASS_NAME, self.instance,
         )
+        if getattr(self, "custom_brush", None):
+            api(self.gdi, "DeleteObject", w.BOOL, w.HBRUSH)(self.custom_brush)
+            self.custom_brush = None
+        if getattr(self, "icons", None):
+            destroy_icon = api(self.user, "DestroyIcon", w.BOOL, w.HICON)
+            for handle in set(self.icons):
+                if handle:
+                    destroy_icon(handle)
+            self.icons = None
 
 
 class MiniWindow:
@@ -402,7 +411,7 @@ class MiniWindow:
 
     def __init__(self):
         self.user = user = c.WinDLL("user32", use_last_error=True)
-        gdi = c.WinDLL("gdi32", use_last_error=True)
+        self.gdi = gdi = c.WinDLL("gdi32", use_last_error=True)
         kernel = c.WinDLL("kernel32", use_last_error=True)
         self.instance = api(kernel, "GetModuleHandleW", w.HINSTANCE, w.LPCWSTR)(None)
         self.proc = WindowProc(self._dispatch)

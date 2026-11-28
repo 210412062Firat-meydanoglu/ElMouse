@@ -261,9 +261,10 @@ Niyet desteği açıkken ve model yüklüyken LFM3 kamerada yeni beliren her
 eli de doğrular. Bir el ilk göründüğünde imleci sürmeden önce zaten kısa bir
 süre (0,2 sn) bekler; model bu sırada elin yakın görüntüsüne bakar. Arkadaki
 bir yastık veya başka bir nesne el sanılırsa model bunu fark eder, nesne
-imleci oynatmaz ve pencerede “LFM3: Kameradaki nesne el değil” yazar. Model
-gerçek elinizi yanlışlıkla reddederse bir saniye sonra yeniden sorulur. Model
-yanıtı gecikirse veya Niyet desteği kapalıysa karar el eklemlerine kalır.
+imleci oynatmaz ve pencerede “LFM3: Kameradaki nesne el değil, imleci
+oynatmıyor.” yazar. Model gerçek elinizi yanlışlıkla reddederse bir saniye
+sonra yeniden sorulur. Model yanıtı gecikirse veya Niyet desteği kapalıysa
+karar el eklemlerine kalır.
 
 Uygulamayı başka bir konuma taşırsanız LFM3 klasörünü ElMouse.exe’nin
 yanına kopyalayın veya --lfm-dir ile klasörün yolunu verin.

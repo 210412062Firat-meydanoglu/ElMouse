@@ -271,9 +271,9 @@ already waits a short moment (0.2 s) before following it; meanwhile the model
 looks at a close-up of the hand. If a pillow or another object in the
 background is mistaken for a hand, the model notices, the object does not move
 the pointer, and the window shows "LFM3: the object in the picture is not a
-hand". If the model wrongly rejects your real hand, it is asked again one
-second later. If the answer is late or intent assist is off, the hand joints
-decide.
+hand; it does not move the pointer." If the model wrongly rejects your real
+hand, it is asked again one second later. If the answer is late or intent
+assist is off, the hand joints decide.
 
 If you move the app elsewhere, copy the LFM3 folder next to ElMouse.exe or
 give its path with --lfm-dir.

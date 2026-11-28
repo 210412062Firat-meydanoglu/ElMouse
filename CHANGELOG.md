@@ -1,5 +1,31 @@
 # Release notes · Sürüm notları
 
+## 1.1.1 · 2026-11-28 · Small fixes (English)
+
+Fixes found in an external code review. Nothing changes in normal use; the gesture engine is unchanged.
+
+- **License file:** the LFM3 server package shipped MediaPipe's license text under the name `libomp-Apache-2.0-LICENSE.txt`. It now holds the real LLVM license (Apache 2.0 with LLVM Exceptions) that covers `libomp.dll`. The READMEs name this license too.
+- **Frame rate:** two camera frames with the same time stamp could divide by zero and close the app; the frame rate is now 0 for such a moment.
+- **Starting control:** pressing F8 right after lowering the hand no longer plays the "hand lost" sound.
+- **Window moving without free drag:** if Windows refused the last move of a held window, the window stayed attached to the pointer; it is now let go.
+- **Local model:** after the model server had crashed, it counted as ready again before the new server answered.
+- **Camera names:** a camera without a name was called "Kamera 0" next to "(1/2)"; it is now "Kamera 1".
+- **Without icon fonts** (Windows editions without Segoe icons) controls no longer leave a gap; the window releases its brush and icons when it closes.
+- Docs: the copy and paste gesture is named in the Turkish README's first sentence, and the guides quote the LFM3 message exactly. 278 tests (7 new, one per fix).
+
+## 2026-11-28 · Sürüm 1.1.1 (küçük düzeltmeler)
+
+Harici bir kod incelemesinde bulunan düzeltmeler. Normal kullanımda hiçbir şey değişmiyor; hareket motoru aynı.
+
+- **Lisans dosyası:** LFM3 sunucu paketinde `libomp-Apache-2.0-LICENSE.txt` adıyla MediaPipe'ın lisans metni duruyordu. Artık `libomp.dll`'yi kapsayan gerçek LLVM lisansı (LLVM istisnalarıyla Apache 2.0) var; README'ler de bu lisansı anıyor.
+- **Kare hızı:** Aynı zaman damgalı iki kamera karesi sıfıra bölmeye yol açıp uygulamayı kapatabiliyordu; böyle bir anda kare hızı artık 0 sayılıyor.
+- **Denetimi başlatma:** Eli indirdikten hemen sonra F8'e basınca "el kayboldu" sesi artık çalmıyor.
+- **Serbest sürükleme kapalıyken pencere taşıma:** Windows tutulan pencerenin son taşımasını reddederse pencere imlece bağlı kalıyordu; artık bırakılıyor.
+- **Yerel model:** Model sunucusu çöktükten sonra, yeni sunucu yanıt vermeden yeniden hazır sayılıyordu.
+- **Kamera adları:** Adı olmayan bir kamera "(1/2)" yanında "Kamera 0" diye görünüyordu; artık "Kamera 1".
+- **Simge yazı tipi olmayan Windows'ta** denetimlerde boşluk kalmıyor; pencere kapanırken fırçasını ve simgelerini bırakıyor.
+- Belgeler: Türkçe README'nin ilk cümlesinde kopyala-yapıştır da anılıyor, kılavuzlar LFM3 mesajını birebir aktarıyor. 278 test (7 yeni, her düzeltme için bir tane).
+
 ## 1.1.0 · 2026-11-27 · New window (English)
 
 - **New window:** a calm dark design with cards, sharp text at every display scale and a new app icon. The camera picture, what your hand is doing and the gesture list stay in view; the other options moved to a **Settings** panel behind the gear button.

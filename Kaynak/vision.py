@@ -92,10 +92,10 @@ def camera_names():
             get_string = method(activate, 13, ctypes.POINTER(Guid), ctypes.POINTER(ctypes.c_wchar_p),
                                 ctypes.POINTER(ctypes.c_uint32))  # GetAllocatedString
             if get_string(activate, ctypes.byref(friendly_name), ctypes.byref(text), ctypes.byref(length)) == 0:
-                names.append(text.value or f"Kamera {index}")
+                names.append(text.value or f"Kamera {index + 1}")
                 ole32.CoTaskMemFree(ctypes.cast(text, ctypes.c_void_p))
             else:
-                names.append(f"Kamera {index}")
+                names.append(f"Kamera {index + 1}")
             method(activate, 2)(activate)  # Release
     except (OSError, ValueError):
         return []

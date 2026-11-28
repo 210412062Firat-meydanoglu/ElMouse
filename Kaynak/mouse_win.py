@@ -459,8 +459,10 @@ class WindowsMouse:
             self.route_pointer(release=True)
             return
         if self.drag_window is not None:
-            self._push_window(force=True)  # the window ends where the pointer is
-        self.drag_window = None
+            try:
+                self._push_window(force=True)  # the window ends where the pointer is
+            finally:
+                self.drag_window = None
         if self.native_down:
             self.pending_up = self.LEFT_UP
             if not self.retry_release(self._release_stamp()):

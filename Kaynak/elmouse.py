@@ -28,6 +28,15 @@ from vision import CAMERA_BACKENDS, Camera, camera_names, clock, detect, hand_jp
 WINDOW = "ElMouse"
 
 
+def frame_rate(stamps):
+    """Frames per second over a run of capture times; 0 when they span no time.
+
+    A camera can stamp two frames alike, so the span may be zero.
+    """
+    span = stamps[-1] - stamps[0] if len(stamps) > 1 else 0
+    return (len(stamps) - 1) / span if span > 0 else 0
+
+
 def slow_hint(fps, tracking_ms, texts=None):
     """A short reason on the status line when the camera or the processor is too slow."""
     texts = texts or Texts("tr")
@@ -80,6 +89,7 @@ def show_window(options, model, lfm):
     mini_camera, sound = options.mini_camera, options.sound
     settings_open = False
     watch, player = HandWatch(), SoundPlayer()
+    was_active = False
     mini, last_mini, mini_failed = None, None, False
     aspect = 16 / 9  # shape of the camera picture, for the mini window
     cameras = []  # friendly names in Media Foundation order, filled in the background
@@ -122,6 +132,10 @@ def show_window(options, model, lfm):
             if window.closed:
                 break
             now = clock()
+            control_active = tracking.active and tracking.calibration is None
+            if control_active and not was_active:
+                watch.pause()
+            was_active = control_active
             frame = camera.latest
             fresh = frame is not None and now - frame.captured_at < GestureMouse.LOST_TIMEOUT
             if fresh and frame is not last_frame:
@@ -129,7 +143,7 @@ def show_window(options, model, lfm):
                 frame_times.append(frame.captured_at)
                 tracking_times.append(frame.inference_ms)
                 # Where the hand is in the picture; a short sound when it reaches the edge or leaves.
-                alert = watch.update(now, tracking.active and tracking.calibration is None, frame.hand)
+                alert = watch.update(now, control_active, frame.hand)
                 if alert and sound:
                     player.play(alert)
             camera_label = None
@@ -203,9 +217,7 @@ def show_window(options, model, lfm):
                 except queue.Empty:
                     pass
 
-            fps = 0
-            if fresh and len(frame_times) > 1:
-                fps = (len(frame_times) - 1) / (frame_times[-1] - frame_times[0])
+            fps = frame_rate(frame_times) if fresh else 0
             camera_message = settings_error or camera.error or camera.status
             model_message = ""
             hand_check = tracking.gate.verifier
@@ -418,7 +430,7 @@ def test_camera(options, model):
                 stamps.append(frame.captured_at)
                 last = frame
             time.sleep(0.004)
-        fps = (len(stamps) - 1) / (stamps[-1] - stamps[0]) if len(stamps) > 1 else 0
+        fps = frame_rate(stamps)
         result = (f"Kamera {options.camera} ({camera.backend}): {width}×{height}, {fps:.0f} FPS, "
                   f"el takibi {last.inference_ms:.0f} ms.")
     finally:

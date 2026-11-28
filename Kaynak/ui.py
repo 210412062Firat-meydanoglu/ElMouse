@@ -374,11 +374,12 @@ class Dashboard:
         x1, y1, x2, y2 = bounds
         cy = (y1 + y2) / 2
         label_width = self.measure(label, size, "semibold")
-        icon_width = size + 9 if icon else 0
+        show_icon = bool(icon and self.has_icons)
+        icon_width = size + 9 if show_icon else 0
         cap_width = self.measure(keycap, 11, "semibold") + 14 if keycap else 0
         total = icon_width + label_width + (cap_width + 10 if keycap else 0)
         x = (x1 + x2) / 2 - total / 2
-        if icon:
+        if show_icon:
             self.icon((x + size / 2 + 1, cy + 0.5), icon, size + 2, ink)
             x += icon_width
         self.text((x, cy), label, size, ink, "semibold", anchor="lm")
@@ -422,7 +423,8 @@ class Dashboard:
 
     def chip(self, x, y, label, dot=None, align="left", size=12, icon=None):
         """A small translucent pill over the camera picture; returns its bounds."""
-        width = self.measure(label, size, "semibold") + (30 if dot else 20) + (22 if icon else 0)
+        show_icon = bool(icon and self.has_icons)
+        width = self.measure(label, size, "semibold") + (30 if dot else 20) + (22 if show_icon else 0)
         height = 26
         if align == "right":
             x -= width
@@ -432,7 +434,7 @@ class Dashboard:
             self.shape((x + 10, y + 10, x + 16, y + 16), 3, dot)
             text_x = x + 21
         self.text((text_x, y + height / 2), label, size, TEXT, "semibold", anchor="lm")
-        if icon:
+        if show_icon:
             self.icon((x + width - 17, y + height / 2 + 0.5), icon, 13, ACCENT)
         return (x, y, x + width, y + height)
 
@@ -573,9 +575,10 @@ class Dashboard:
 
     def _chip_sprite(self, label, dot=None, icon=None, size=12):
         """A small translucent pill for over the camera picture; returns (sprite, width, height) in logical units."""
-        key = ("chip", label, dot, icon, size)
+        key = ("chip", label, dot, icon, size, self.has_icons)
         if key not in self.sprites:
-            width = self.measure(label, size, "semibold") + (30 if dot else 20) + (22 if icon else 0)
+            show_icon = bool(icon and self.has_icons)
+            width = self.measure(label, size, "semibold") + (30 if dot else 20) + (22 if show_icon else 0)
             height = 26
             pixels = (max(1, round(width * self.scale)), max(1, round(height * self.scale)))
             items = []
@@ -587,7 +590,7 @@ class Dashboard:
             font = self.font(size, "semibold")
             at = (round(text_x * self.scale), round(height / 2 * self.scale))
             items.append((lambda d, fill: d.text(at, label, fill=fill, font=font, anchor="lm"), TEXT))
-            if icon and self.has_icons:
+            if show_icon:
                 center = (round((width - 17) * self.scale), round((height / 2 + 0.5) * self.scale))
                 glyphs = self.icon_font(13)
                 items.append((lambda d, fill: d.text(center, ICONS[icon], fill=fill, font=glyphs, anchor="mm"),

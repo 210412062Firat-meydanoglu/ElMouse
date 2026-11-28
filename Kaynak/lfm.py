@@ -334,6 +334,7 @@ class EmbeddedLFM:
             raise RuntimeError("Yerel model kapatıldı.")
         process = self.process
         if self.client is None or process is None or process.poll() is not None:
+            self.client = None
             try:
                 self.client = self._start(gpu=True)
             except RuntimeError:
