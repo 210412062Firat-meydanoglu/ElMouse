@@ -233,6 +233,9 @@ class GestureMouse:
         self.mouse = mouse
         self.side_pinches = side_pinches
         self.shortcuts = shortcuts
+        # Reading mode: the pointer and scrolling work, but no pinch starts a
+        # click, a drag or a copy/paste (see update's clicks_enabled).
+        self.reading = False
         self.gain = SENSITIVITY[sensitivity]
         self.thresholds = {}
         self.wheel = ScrollWheel(mouse)
@@ -723,7 +726,12 @@ class GestureMouse:
         self.pinch_frames = self.weak_frames
         return True
 
-    def update(self, hand, now, scroll_enabled=True, assist_enabled=True):
+    def update(self, hand, now, scroll_enabled=True, assist_enabled=True, clicks_enabled=True):
+        """Read one hand frame.
+
+        clicks_enabled=False lets no new pinch start (reading mode away from
+        ElMouse's own windows); a pinch that already started still finishes.
+        """
         self.pending_intent = None
         scale = hand.palm_size
         spatial = hand.pinch_distances_3d()
@@ -819,8 +827,8 @@ class GestureMouse:
             self.scroll_guard_until = now + self.INDEX_POSE_GRACE
         drawing = drawing or (now < self.scroll_guard_until and fingers < 3)
         side_view = self.side_pinches and spatial[0] is not None and hand.palm_is_oblique()
-        if self._try_pinch(gaps, spatial, opened, fingers, flat_hand, straight_palm,
-                           index_scroll, hand.palm, now, assist_enabled, drawing, side_view):
+        if clicks_enabled and self._try_pinch(gaps, spatial, opened, fingers, flat_hand, straight_palm,
+                                              index_scroll, hand.palm, now, assist_enabled, drawing, side_view):
             return
 
         if index_scroll:
@@ -854,7 +862,7 @@ class GestureMouse:
         than to the neighbouring tip and away from the index and middle tips,
         and the other three fingers have to be extended and straight.
         """
-        if not self.shortcuts or scores is None or getattr(hand, "world", None) is None:
+        if self.reading or not self.shortcuts or scores is None or getattr(hand, "world", None) is None:
             return None
         if min(gaps) < self.POSE_OPEN_GAP:
             return None

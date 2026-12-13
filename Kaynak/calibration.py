@@ -55,7 +55,8 @@ def load_settings(path, sensitivities=("slow", "normal", "fast")):
     """The choices made in the window last time.
 
     Camera, free drag, speed, scroll direction, language, the mini camera
-    window, sound alerts and the copy/paste poses. Anything unknown or of the
+    window, sound alerts, the copy/paste poses and reading mode. Starting with
+    Windows lives in the registry instead (autostart.py). Anything unknown or of the
     wrong type is left out, so a damaged file only falls back to defaults.
     """
     try:
@@ -68,7 +69,7 @@ def load_settings(path, sensitivities=("slow", "normal", "fast")):
     camera = data.get("camera")
     if isinstance(camera, int) and not isinstance(camera, bool) and 0 <= camera <= 9:
         settings["camera"] = camera
-    for key in ("free_drag", "reverse_scroll", "sound", "shortcuts"):
+    for key in ("free_drag", "reverse_scroll", "sound", "shortcuts", "reading"):
         if isinstance(data.get(key), bool):
             settings[key] = data[key]
     for key, allowed in (("sensitivity", sensitivities), ("language", LANGUAGES), ("mini_camera", MINI_CAMERA)):

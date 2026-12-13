@@ -8,6 +8,7 @@ import mediapipe as mp
 import numpy as np
 
 from gestures import Hand
+from offline import keep_mediapipe_offline
 
 
 # OpenCV's Windows wheels run every resize, flip and color conversion on a
@@ -112,6 +113,8 @@ def camera_names():
 
 
 def landmarker(path):
+    # MediaPipe's built-in usage logger would contact Google; it is cut off first (offline.py).
+    keep_mediapipe_offline()
     options = mp.tasks.vision.HandLandmarkerOptions(
         base_options=mp.tasks.BaseOptions(model_asset_buffer=path.read_bytes()),
         running_mode=mp.tasks.vision.RunningMode.VIDEO,

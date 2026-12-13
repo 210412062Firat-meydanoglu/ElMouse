@@ -174,6 +174,10 @@ class WindowsMouse:
     def over_own_window(self):
         return bool(self.route_pointer())
 
+    def over_catch(self):
+        """Whether the pointer is on a spot that takes a pinch in reading mode (the mini camera window)."""
+        return bool(self.route_pointer(probe_catch=True))
+
     def foreground_target(self):
         point = wintypes.POINT()
         if not self.user.GetCursorPos(ctypes.byref(point)):
@@ -272,7 +276,8 @@ class WindowsMouse:
             return 1.0
 
     def click(self, button, double=False):
-        if self.route_pointer(click=button == "left"):
+        # press=True: a right click on the mini window in reading mode is caught too.
+        if self.route_pointer(click=button == "left", press=True):
             return
         down, up = (
             (self.LEFT_DOWN, self.LEFT_UP) if button == "left"

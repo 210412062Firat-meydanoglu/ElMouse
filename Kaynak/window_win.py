@@ -83,11 +83,15 @@ class PreviewWindow:
     CLASS_NAME = "ElMousePreview"
 
     def __init__(self, title, width, height, clicks, grip=None, background=(0, 0, 0), text=(255, 255, 255),
-                 icon=None):
+                 icon=None, minimized=False):
         self.width, self.height = width, height
         self.clicks = clicks
         self.grip = grip
         self.gesture_events = SimpleQueue()
+        # catch_point(x, y) says whether a hand pinch at that screen point is
+        # ElMouse's own (the mini window in reading mode); catches counts them.
+        self.catch_point = None
+        self.catches = 0
         self.drag = None
         self.bitmap = None
         self.closed = False
@@ -163,7 +167,9 @@ class PreviewWindow:
             send = api(user, "SendMessageW", w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
             send(self.hwnd, 0x0080, 1, icons[0])  # WM_SETICON, ICON_BIG
             send(self.hwnd, 0x0080, 0, icons[1] or icons[0])  # ICON_SMALL
-        self.show(self.hwnd, 5)
+        # Started with Windows: only a taskbar button, the window stays out of the way.
+        self.show(self.hwnd, 7 if minimized else 5)  # SW_SHOWMINNOACTIVE / SW_SHOW
+        self.set_foreground = api(user, "SetForegroundWindow", w.BOOL, w.HWND)
 
     def _system_dpi(self):
         try:
@@ -278,6 +284,13 @@ class PreviewWindow:
     def minimized(self):
         return bool(self.is_iconic(self.hwnd))
 
+    def bring_to_front(self):
+        """Show the window (restored if it was minimized) and make it the active window."""
+        if self.closed:
+            return
+        self.show(self.hwnd, 9 if self.minimized() else 5)  # SW_RESTORE / SW_SHOW
+        self.set_foreground(self.hwnd)
+
     def foreground(self):
         """Whether the user is looking at this window: it is the active window and not minimized."""
         return not self.closed and self.foreground_window() == self.hwnd and not self.minimized()
@@ -299,12 +312,27 @@ class PreviewWindow:
         left, top, right, bottom = self.grip
         return left <= x < right and top <= y < bottom
 
-    def route_pointer(self, click=False, drag=False, release=False, probe_grip=False):
+    def route_pointer(self, click=False, drag=False, release=False, probe_grip=False, probe_catch=False,
+                      press=False):
+        """Handle a hand click or drag on ElMouse's own window; returns whether it is ElMouse's.
+
+        click: a left click, drag: a held left button, press: any click.
+        """
         point = w.POINT()
         if release:
             self.gesture_events.put(("release", None))
             return True
-        if not self.pointer(c.byref(point)) or self.window_from_point(point) != self.hwnd:
+        if not self.pointer(c.byref(point)):
+            return False
+        if self.window_from_point(point) != self.hwnd:
+            # The mini window lets the mouse through, so Windows never names it:
+            # its owner says whether a pinch there is ElMouse's own.
+            caught = (probe_catch or click or drag or press) and self.catch_point is not None and bool(
+                self.catch_point(point.x, point.y))
+            if caught and not probe_catch:
+                self.gesture_events.put(("catch", None))
+            return caught
+        if probe_catch:
             return False
         if probe_grip:
             return bool(self.to_client(self.hwnd, c.byref(point))
@@ -329,6 +357,9 @@ class PreviewWindow:
             if action == "release":
                 self._follow_drag()
                 self.drag = None
+                continue
+            if action == "catch":
+                self.catches += 1
                 continue
             hit = self._hit_test(*point)
             client = w.POINT(*point)
@@ -550,3 +581,136 @@ class MiniWindow:
         if not self.closed:
             self.destroy(self.hwnd)
         api(self.user, "UnregisterClassW", w.BOOL, w.LPCWSTR, w.HINSTANCE)(self.CLASS_NAME, self.instance)
+
+
+class NotifyIconData(c.Structure):
+    """NOTIFYICONDATAW (Windows Vista and later layout)."""
+
+    _fields_ = [
+        ("size", w.DWORD), ("hwnd", w.HWND), ("id", w.UINT), ("flags", w.UINT), ("callback", w.UINT),
+        ("icon", w.HICON), ("tip", w.WCHAR * 128), ("state", w.DWORD), ("state_mask", w.DWORD),
+        ("info", w.WCHAR * 256), ("version", w.UINT), ("info_title", w.WCHAR * 64), ("info_flags", w.DWORD),
+        ("guid", c.c_byte * 16), ("balloon_icon", w.HICON),
+    ]
+
+
+class TrayIcon:
+    """ElMouse's icon in the notification area, next to the clock.
+
+    A left click asks to show the window, a right click to open the menu
+    (events: "left", "right"). It belongs to a hidden window of its own and is
+    added again when Explorer restarts. Pumped by the main window's loop.
+    """
+
+    CLASS_NAME = "ElMouseTray"
+    CALLBACK = 0x8001  # WM_APP + 1
+
+    def __init__(self, icon_path, tip):
+        self.user = user = c.WinDLL("user32", use_last_error=True)
+        self.shell = c.WinDLL("shell32", use_last_error=True)
+        kernel = c.WinDLL("kernel32", use_last_error=True)
+        self.instance = api(kernel, "GetModuleHandleW", w.HINSTANCE, w.LPCWSTR)(None)
+        self.events = SimpleQueue()
+        self.proc = WindowProc(self._dispatch)
+        self.def_proc = api(user, "DefWindowProcW", c.c_ssize_t, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
+        self.notify = api(self.shell, "Shell_NotifyIconW", w.BOOL, w.DWORD, c.POINTER(NotifyIconData))
+        self.taskbar_created = api(user, "RegisterWindowMessageW", w.UINT, w.LPCWSTR)("TaskbarCreated")
+        window_class = WindowClass(0, self.proc, 0, 0, self.instance, None, None, None, None, self.CLASS_NAME)
+        if not api(user, "RegisterClassW", w.WORD, c.POINTER(WindowClass))(c.byref(window_class)):
+            raise c.WinError(c.get_last_error())
+        create = api(
+            user, "CreateWindowExW", w.HWND, w.DWORD, w.LPCWSTR, w.LPCWSTR, w.DWORD,
+            c.c_int, c.c_int, c.c_int, c.c_int, w.HWND, w.HMENU, w.HINSTANCE, c.c_void_p,
+        )
+        # A hidden tool window: it owns the icon and the menu, never shows itself.
+        self.hwnd = create(0x80, self.CLASS_NAME, "ElMouse", 0, 0, 0, 0, 0, None, None, self.instance, None)
+        if not self.hwnd:
+            error = c.WinError(c.get_last_error())
+            self._unregister()
+            raise error
+        self.own_icon = False
+        self.icon = None
+        if icon_path:
+            size = user.GetSystemMetrics(49), user.GetSystemMetrics(50)  # SM_CXSMICON, SM_CYSMICON
+            load = api(user, "LoadImageW", w.HANDLE, w.HINSTANCE, w.LPCWSTR, w.UINT, c.c_int, c.c_int, w.UINT)
+            self.icon = load(None, str(icon_path), 1, size[0], size[1], 0x0010)  # IMAGE_ICON, LR_LOADFROMFILE
+            self.own_icon = bool(self.icon)
+        if not self.icon:
+            self.icon = api(user, "LoadIconW", w.HICON, w.HINSTANCE, c.c_void_p)(None, 32512)  # IDI_APPLICATION
+        self.data = NotifyIconData()
+        self.data.size = c.sizeof(NotifyIconData)
+        self.data.hwnd = self.hwnd
+        self.data.id = 1
+        self.data.flags = 0x1 | 0x2 | 0x4  # NIF_MESSAGE | NIF_ICON | NIF_TIP
+        self.data.callback = self.CALLBACK
+        self.data.icon = self.icon
+        self.data.tip = tip[:127]
+        self.closed = False
+        self.added = bool(self.notify(0, c.byref(self.data)))  # NIM_ADD
+
+    def set_tip(self, tip):
+        if self.closed or self.data.tip == tip[:127]:
+            return
+        self.data.tip = tip[:127]
+        if self.added:
+            self.notify(1, c.byref(self.data))  # NIM_MODIFY
+
+    def menu(self, items):
+        """Show a menu at the pointer and wait for a choice.
+
+        items: (command id, text, checked) or None for a line. Returns the
+        chosen id, or 0 when the menu was closed without a choice.
+        """
+        user = self.user
+        create_menu = api(user, "CreatePopupMenu", w.HMENU)
+        append = api(user, "AppendMenuW", w.BOOL, w.HMENU, w.UINT, c.c_size_t, w.LPCWSTR)
+        track = api(user, "TrackPopupMenu", w.BOOL, w.HMENU, w.UINT, c.c_int, c.c_int, c.c_int, w.HWND, c.c_void_p)
+        menu = create_menu()
+        if not menu:
+            return 0
+        try:
+            for item in items:
+                if item is None:
+                    append(menu, 0x0800, 0, None)  # MF_SEPARATOR
+                else:
+                    number, text, checked = item
+                    append(menu, 0x0008 if checked else 0, number, text)  # MF_STRING (| MF_CHECKED)
+            point = w.POINT()
+            api(user, "GetCursorPos", w.BOOL, c.POINTER(w.POINT))(c.byref(point))
+            # The owner must be in front, or the menu does not close when clicking elsewhere.
+            api(user, "SetForegroundWindow", w.BOOL, w.HWND)(self.hwnd)
+            # TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN | TPM_RIGHTALIGN
+            choice = track(menu, 0x0100 | 0x0080 | 0x0002 | 0x0020 | 0x0008, point.x, point.y, 0, self.hwnd, None)
+            api(user, "PostMessageW", w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)(self.hwnd, 0, 0, 0)  # WM_NULL
+            return int(choice)
+        finally:
+            api(user, "DestroyMenu", w.BOOL, w.HMENU)(menu)
+
+    def _dispatch(self, hwnd, message, wparam, lparam):
+        if message == self.CALLBACK:
+            event = lparam & 0xFFFF
+            if event == 0x0202:  # WM_LBUTTONUP
+                self.events.put("left")
+            elif event == 0x0205:  # WM_RBUTTONUP
+                self.events.put("right")
+            return 0
+        if message == self.taskbar_created and not self.closed:
+            # Explorer restarted and forgot every icon.
+            self.added = bool(self.notify(0, c.byref(self.data)))
+            return 0
+        return self.def_proc(hwnd, message, wparam, lparam)
+
+    def _unregister(self):
+        api(self.user, "UnregisterClassW", w.BOOL, w.LPCWSTR, w.HINSTANCE)(self.CLASS_NAME, self.instance)
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        if self.added:
+            self.notify(2, c.byref(self.data))  # NIM_DELETE
+            self.added = False
+        if self.own_icon:
+            api(self.user, "DestroyIcon", w.BOOL, w.HICON)(self.icon)
+        api(self.user, "DestroyWindow", w.BOOL, w.HWND)(self.hwnd)
+        self._unregister()

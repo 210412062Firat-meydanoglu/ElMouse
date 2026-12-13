@@ -76,9 +76,28 @@ Kamera görüntüsü soldadır; el eklemleriniz üzerine çizilir. Görüntünü
 kırmızı “El görünmüyor”. Görüntünün altındaki kart, elinizin o an ne
 yaptığını (ör. “Avuçla yönlendir” veya “Sol tık”) kısa bir ipucuyla yazar.
 Sağ tarafta el hareketlerinin listesi durur; sağ üstteki dişli düğmesi bu
-listenin yerine Ayarlar'ı açar, “Bitti” listeyi geri getirir. En alttaki
-durum satırı kare hızını ve el takibinin süresini, kamera veya işlemci
-yetişmediğinde de sarı bir uyarıyı gösterir.
+listenin yerine Ayarlar'ı açar, “Bitti” listeyi geri getirir. Yanında
+“Başlat / Duraklat” (F8) ve “Okuma” (aşağıya bakın) düğmeleri vardır. En
+alttaki durum satırı kare hızını ve el takibinin süresini, kamera veya
+işlemci yetişmediğinde de sarı bir uyarıyı gösterir.
+
+OKUMA MODU
+
+Arkanıza yaslanıp PDF, makale ve uzun sayfalar okumak için. Okuma modunda
+imleç avucunuzu izler ve kısa yay her zamanki gibi kaydırır, ama hiçbir
+sıkıştırma tıklamaz, sürüklemez, kopyalamaz ya da yapıştırmaz; böylece gevşek
+duran el yanlışlıkla bir yere tıklamaz. Pencerenin üstündeki “Okuma”
+düğmesiyle, Ayarlar → Kontrol sayfasındaki “Okuma modu” anahtarıyla ya da
+saatin yanındaki ElMouse simgesinden açın. Açıkken düğmenin çevresi mavi olur,
+listedeki tık hareketleri griye döner ve görüntünün altındaki kartta “Okuma
+modu” yazar.
+
+Sıkıştırmalar ElMouse'un kendi penceresinde çalışmaya devam eder, yani modu
+orada her zaman elle kapatabilirsiniz. Başka bir program öndeyken mini kamera
+penceresinde “Okuma modu · çıkmak için burada sıkıştır” yazar: imleci mini
+pencerenin üzerine getirip sıkıştırınca okuma modu kapanır. (Mini pencere
+“Kapalı” ise ElMouse penceresini veya saatin yanındaki simgeyi kullanın.)
+Okuma modu bir sonraki açılışta da korunur.
 
 ELİNİZ GÖRÜNTÜDEN ÇIKARKEN
 
@@ -106,20 +125,52 @@ pencerenin kapatma düğmesi) görünür ve tıklanabilir kalır. ElMouse pencer
 
 AYARLAR
 
-Dil                       Türkçe veya English. Pencere hemen değişir.
+Ayarlar iki sayfadır; başlığın altındaki düğmeler sayfalar arasında geçer.
+
+Kontrol
 İmleç hızı                Hassas, Dengeli veya Hızlı (aşağıya bakın).
+Okuma modu                Yalnızca imleç ve kaydırma (yukarıya bakın).
 Serbest sürükleme         Sol sıkıştırmayı tutmak sol tuşu basılı tutar.
 Ters kaydırma             İki kaydırma yönünü değiştirir.
 Kopyala-yapıştır pozları  Yüzük ve serçe parmak pozlarını açar/kapatır.
+Elinize göre tık ayarı    “Tık ayarı” ve “Varsayılan” (aşağıya bakın).
+
+Uygulama
+Dil                       Türkçe veya English. Pencere hemen değişir.
 Mini kamera penceresi     Sol üst, Sağ üst veya Kapalı.
 Sesli uyarılar            Kenar ve kayıp seslerini açar/kapatır.
-Elinize göre tık ayarı    “Tık ayarı” ve “Varsayılan” (aşağıya bakın).
+Windows ile başlat        Oturum açınca ElMouse'u küçültülmüş ve
+                          duraklatılmış başlatır (aşağıya bakın). Kaynaktan
+                          çalıştırınca soluk görünür.
 Niyet desteği (LFM3)      İsteğe bağlı yerel model; “Kareyi incele” ve
                           “Dosyalar” ile (LFM3 bölümüne bakın). Model
                           bulunamadıysa soluk görünür.
+Sürüm                     Sürüm numarası ve projenin GitHub sayfasını
+                          tarayıcıda açan “Proje sayfası” düğmesi.
 
 Her seçim bir sonraki açılışta da kullanılır; kullanıcı profilinde
-(%LOCALAPPDATA%\ElMouse) settings-v1.json dosyasında saklanır.
+(%LOCALAPPDATA%\ElMouse) settings-v1.json dosyasında saklanır. Windows ile
+başlatma ayarını Windows'un kendisi saklar (aşağıya bakın).
+
+SAATİN YANINDAKİ SİMGE VE WINDOWS İLE BAŞLATMA
+
+ElMouse açıkken simgesi saatin yanındaki bildirim alanında durur. Windows
+11'de yeni bir simge önce “^” okunun altında gizli olabilir; sürekli görünsün
+diye saatin yanına sürükleyin. Simgeye tıklayınca ElMouse penceresi öne
+gelir. Sağ tıklayınca “ElMouse'u göster”, “Başlat” veya “Duraklat” (F8),
+“Okuma modu” ve “Çık” seçenekleri çıkar. ElMouse kapanınca simge kaybolur.
+
+“Windows ile başlat”, kullanıcınızın başlangıç programlarına bu ElMouse.exe'yi
+gösteren ElMouse adlı tek bir kayıt ekler (kayıt defterindeki Run anahtarı;
+Windows'un kendi “Başlangıç uygulamaları” listesinde de görünür). Oturum
+açınca Windows ElMouse'u küçültülmüş ve duraklatılmış başlatır: kamera o
+andan itibaren açıktır, denetimi F8 veya “Başlat” düğmesi başlatır. Kamera o
+an hazır değilse (ör. sonradan takılan bir USB kamera) F8 veya “Başlat” onu
+yeniden dener. Anahtarı kapatınca kayıt silinir. Kaydı Görev Yöneticisi'nden
+ya da Ayarlar → Uygulamalar → Başlangıç'tan kapatırsanız ElMouse'ta da kapalı
+görünür; ElMouse'ta yeniden açmak onu Windows'ta da açar. ElMouse klasörünü
+taşır veya adını değiştirirseniz yeni yeri göstermesi için anahtarı yeniden
+açın.
 
 ELİNİZE GÖRE TIK AYARI
 
@@ -222,8 +273,15 @@ KAMERA AÇILMAZSA
 
 Kamera alanındaki “Kamera izinleri” düğmesi Windows ayarlarını açar.
 Masaüstü uygulamalarının kamera erişimini kontrol edin. Kamerayı kullanan
-başka bir uygulama varsa kapatın ve “Yeniden dene”ye basın. Yanlış kamera
-açıldıysa görüntünün sağ altındaki kamera adına tıklayın.
+başka bir uygulama varsa kapatın ve “Yeniden dene”ye basın; F8 veya “Başlat”
+da kamerayı yeniden dener. Yanlış kamera açıldıysa görüntünün sağ altındaki
+kamera adına tıklayın.
+
+Paketi açtıktan hemen sonra bazı güvenlik programları (ör. Kaspersky) yeni
+ElMouse.exe'yi on dakikaya kadar denetler. Bu sırada kamera görüntüsü
+gelmeyebilir, kapattığınız ElMouse da bir süre Görev Yöneticisi'nde kalabilir.
+Birkaç dakika bekleyip ElMouse'u yeniden açın; sorun sürerse güvenlik
+programında ElMouse.exe'nin kamerayı kullanmasına izin verin.
 
 Ayna görünümünü kapatmak için --no-mirror seçeneğini kullanabilirsiniz.
 Başlangıç hassasiyeti --sensitivity slow, normal veya fast ile ayarlanabilir.
@@ -269,6 +327,9 @@ karar el eklemlerine kalır.
 Uygulamayı başka bir konuma taşırsanız LFM3 klasörünü ElMouse.exe’nin
 yanına kopyalayın veya --lfm-dir ile klasörün yolunu verin.
 Fare denetimi ve yerel model çalışırken internet bağlantısı gerekmez.
+ElMouse internete bağlanmaz. El takibi kitaplığı MediaPipe, Google'a kullanım
+istatistiği gönderecek bir günlükleyici içerir; ElMouse 1.2.0'dan beri bunun
+bir şey göndermesini engeller (README.tr.md, Gizlilik ve güvenlik).
 
 İsteğe bağlı olarak halihazırda çalışan başka bir yerel API kullanmak için
 --lfm-url http://127.0.0.1:8080/v1 verin. Gerekirse --lfm-model ve

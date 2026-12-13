@@ -2,13 +2,13 @@
 
 **English** · [Türkçe](README.tr.md)
 
-ElMouse lets you move the pointer, click, drag windows, scroll and copy/paste on Windows with one hand in front of your webcam. No internet connection is needed after setup. Hand tracking runs on your computer, and the app never saves camera images.
+ElMouse lets you move the pointer, click, drag windows, scroll and copy/paste on Windows with one hand in front of your webcam. No internet connection is needed after setup, and ElMouse does not go online. Hand tracking runs on your computer, and the app never saves camera images. A **reading mode** lets you lean back and scroll through PDFs and articles without clicking anything by accident.
 
 The window is in English and Turkish. It opens in Turkish on a Turkish Windows and in English everywhere else; switch it under **Settings → Language** (the gear button at the top right).
 
 ## Running on Windows
 
-**Ready-made package:** Download the `ElMouse-Windows-x64` zip from the **Releases** section of this GitHub page, unpack it into a folder and run `ElMouse.exe`. Windows 10 or 11 (64-bit) and a webcam are enough; you do not need Python. Keep the `_internal` and `assets` folders next to `ElMouse.exe`. The optional local model LFM3 comes as two separate packages (see below). The package is not digitally signed, so Windows may show "Windows protected your PC" the first time. Click **More info**, then **Run anyway**. To check that a download is unchanged, compare the output of `Get-FileHash .\file.zip` in PowerShell with the value in `ElMouse-1.1.1-SHA256SUMS.txt` on the Releases page.
+**Ready-made package:** Download the `ElMouse-Windows-x64` zip from the **Releases** section of this GitHub page, unpack it into a folder and run `ElMouse.exe`. Windows 10 or 11 (64-bit) and a webcam are enough; you do not need Python. Keep the `_internal` and `assets` folders next to `ElMouse.exe`. The optional local model LFM3 comes as two separate packages (see below). The package is not digitally signed, so Windows may show "Windows protected your PC" the first time. Click **More info**, then **Run anyway**. To check that a download is unchanged, compare the output of `Get-FileHash .\file.zip` in PowerShell with the value in `ElMouse-1.2.0-SHA256SUMS.txt` on the Releases page.
 
 **From source:** You need Windows x64, a webcam and 64-bit Python 3.12. Open PowerShell in the project folder and run:
 
@@ -40,15 +40,25 @@ Making a fist (for example before scrolling) does not click: for a click, the fi
 
 Camera selection, pointer speed and the hold setting are explained in the user guide. [User guide (English)](GUIDE.txt) · [Kullanım kılavuzu (Türkçe)](KILAVUZ.txt) · [Release notes](CHANGELOG.md)
 
+## Reading mode
+
+ElMouse started as a way to scroll through PDFs and papers without reaching for the mouse. In **reading mode** the pointer and scrolling work as usual, but no pinch clicks, drags or copies anything, so a relaxed hand never clicks by accident. Turn it on with the **Reading** button at the top of the window, in **Settings → Control**, or from the ElMouse icon next to the clock. The click gestures in the list turn grey while it is on.
+
+Pinches still work on ElMouse's own window, so you can always switch it off by hand. While another program is in front, the mini camera window says **Reading mode · pinch here to exit**: pinch on it to leave reading mode.
+
 ## The window
 
-The camera picture fills the left side, with your hand joints drawn on it. A label in its top left corner shows whether ElMouse sees your hand. The card below it names what your hand is doing right now (for example **Pointer follows your palm** or **Left click**) and gives a short tip. The right side lists the hand gestures. **Start / Pause** (F8) and the gear button for **Settings** are at the top right.
+The camera picture fills the left side, with your hand joints drawn on it. A label in its top left corner shows whether ElMouse sees your hand. The card below it names what your hand is doing right now (for example **Pointer follows your palm** or **Left click**) and gives a short tip. The right side lists the hand gestures. **Reading**, **Start / Pause** (F8) and the gear button for **Settings** are at the top right.
 
 **When your hand leaves the picture.** The label turns yellow (**Hand at the edge**) and a yellow bar marks the side your hand is crossing. It turns red (**No hand visible**) when the hand is gone. While control is on, a soft tick sounds when the hand reaches the edge and two falling notes when it is lost. Each sound plays once per event and at most every two seconds. Turn them off with **Sound alerts** in Settings.
 
 **Mini camera window.** While the ElMouse window is not the active window (for example when it is minimized and you work in another program), a small camera picture stays on top in the top right corner of the screen, like the picture of a video call. It shows your hand, the same edge bar and what the hand is doing, so you can see your hand without switching windows. It never takes the keyboard focus, and clicks pass through it to the window below. When the pointer comes near it, it turns see-through, so the buttons under it stay visible. Choose **Top left**, **Top right** or **Off** in Settings.
 
-**Settings:** Language (Türkçe / English), Pointer speed (Precise / Balanced / Fast), Free drag, Reverse scrolling, Copy and paste poses, Mini camera window, Sound alerts, click calibration (**Calibrate** / **Default**) and, with the optional model, Intent assist (LFM3) with **Inspect frame** and **Files**. Every choice is kept for the next start. Start the app with `--language en` or `--language tr` to choose the language from the command line.
+**Settings** has two pages. **Control:** Pointer speed (Precise / Balanced / Fast), Reading mode, Free drag, Reverse scrolling, Copy and paste poses and click calibration (**Calibrate** / **Default**). **App:** Language (Türkçe / English), Mini camera window, Sound alerts, Start with Windows, Intent assist (LFM3) with **Inspect frame** and **Files** when the optional model is present, and the version with a link to this project page. Every choice is kept for the next start. Start the app with `--language en` or `--language tr` to choose the language from the command line.
+
+**Next to the clock.** While ElMouse runs, its icon sits in the notification area (on Windows 11 it may first be under the **^** arrow; drag it next to the clock to keep it in view). Click it to bring the window to the front. Right-click it for **Show ElMouse**, **Start / Pause**, **Reading mode** and **Exit**.
+
+**Start with Windows** (packaged ElMouse.exe only) adds one entry for this ElMouse.exe to your user's startup programs; Windows then starts it minimized and paused when you sign in, so the camera is open from then on; if the camera is not ready yet, F8 or Start tries it again. Turning the switch off removes the entry. An entry switched off in Task Manager or Settings → Apps → Startup shows as off in ElMouse too, and turning it on in ElMouse turns it on in Windows again. If you move the ElMouse folder, turn it on again.
 
 ## Camera
 
@@ -62,6 +72,8 @@ The status line under the camera picture shows the frame rate (FPS) and the came
 
 If your camera works better with the other backend, pass `--camera-backend dshow` or `--camera-backend msmf`.
 
+Right after unpacking, some security programs (Kaspersky, for example) check a new ElMouse.exe for up to ten minutes. Meanwhile no camera picture may arrive, and a closed ElMouse may stay in Task Manager for a while. Wait a few minutes and start it again; if the problem persists, allow ElMouse.exe to use the camera in the security program.
+
 If the computer has more than one camera (such as a laptop's built-in camera and a USB camera), the bottom right of the camera picture shows the camera's name. Click it to switch to the next camera. The selected camera and the choices in Settings are kept for the next start, in `%LOCALAPPDATA%\ElMouse\settings-v1.json` in your user profile.
 
 If the camera stays below 20 FPS, or hand tracking takes more than 30 ms per frame, a yellow warning appears in the status line under the picture. When the processor cannot keep up, ElMouse skips stale frames and always processes the newest one, so pointer lag does not build up. The window is sized for Windows' display scale (for example 150%) and drawn sharply.
@@ -70,7 +82,7 @@ If the camera stays below 20 FPS, or hand tracking takes more than 30 ms per fra
 
 The MediaPipe hand tracking model in the package is enough for the pointer, clicks, dragging, scrolling and copy/paste. Liquid AI's LFM3-VL-2B model adds an extra check: it looks whether something new in front of the camera really is a hand, and it confirms pinches that stay weak. The model also runs on your computer and needs no internet. It runs on a graphics card with Vulkan support; without one it runs on the processor, more slowly.
 
-**With the ready-made package:** Download the two extra files from Releases: `ElMouse-LFM3-1.1.1-1-sunucu.zip` (llama.cpp and the image component, about 330 MB) and `ElMouse-LFM3-1.1.1-2-model.zip` (the language model, about 1.8 GB). A single file on GitHub may be at most 2 GiB, so the model is split into two packages. Unpack both **into** the folder that contains `ElMouse.exe`: the `LFM3` folder they contain must end up next to `ElMouse.exe`. ElMouse finds the model by itself at the next start.
+**With the ready-made package:** Download the two extra files from Releases: `ElMouse-LFM3-1.2.0-1-sunucu.zip` (llama.cpp and the image component, about 330 MB) and `ElMouse-LFM3-1.2.0-2-model.zip` (the language model, about 1.8 GB). A single file on GitHub may be at most 2 GiB, so the model is split into two packages. Unpack both **into** the folder that contains `ElMouse.exe`: the `LFM3` folder they contain must end up next to `ElMouse.exe`. ElMouse finds the model by itself at the next start.
 
 **From source:** Put the two files below and a current llama.cpp build for Windows x64 with image input support into an `LFM3` folder in the project root. Keep the DLLs that come with `llama-server.exe` in the same folder.
 
@@ -89,6 +101,7 @@ The answers are limited to fixed labels with a llama.cpp grammar, so the model c
 ## Privacy and security
 
 - No internet access: the only network connection is to the local model server at 127.0.0.1 (the computer itself). The server is started offline, listens only on that address, and uses a port and an access key that change at every start, so other computers and web pages cannot reach it.
+- MediaPipe, the hand tracking library, contains a usage logger that uploads to Google (`play.googleapis.com/log`), with no setting to turn it off. Since 1.2.0, ElMouse cuts it off inside its own process before the hand tracker starts: the library's calls that would send a request return "failed", so nothing is sent (`Kaynak/offline.py`, checked by `tests/test_offline.py`). Nothing else on the computer changes. **Versions 1.0.0 to 1.1.1 did not do this**: while they ran, MediaPipe could contact Google with its usage statistics. ElMouse itself never passed camera pictures or anything else to that logger.
 - Camera images are processed in memory only. They are never saved and never sent anywhere. The mini camera window only shows the picture on your own screen.
 - ElMouse only writes its own settings files in `%LOCALAPPDATA%\ElMouse` and checks them when reading.
 - ElMouse sends mouse and keyboard input, which is its job. Windows does not let it control programs running as administrator.
@@ -108,7 +121,7 @@ ElMouse's own source code, tests and documentation are licensed under the GNU Ge
 
 `assets/hand_landmarker.task` in this repository is Google's MediaPipe Hand Landmarker (Full) model. The file has the same SHA-256 value as the version its maker published and is distributed under the Apache License 2.0. [Model source and SHA-256](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full/blob/main/hand_landmarker.task) · [License text shipped with it](assets/MediaPipe-LICENSE.txt)
 
-The LFM3 packages on the Releases page contain the files published by Liquid AI and llama.cpp, unchanged and together with their license texts. The LFM3 weights are distributed under the LFM Open License v1.0 (`LFM3\LFM3-LICENSE.txt`): they may be used, copied and distributed free of charge, and the license text must be passed on with them. Commercial use by organizations with annual revenue of 10 million US dollars or more is not covered by this license. llama.cpp is distributed under the MIT license (`LFM3\llama.cpp-LICENSE.txt`), and `libomp.dll` under the Apache License 2.0 with LLVM exceptions (`LFM3\libomp-Apache-2.0-LICENSE.txt`). [Liquid AI license](https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/blob/main/LICENSE) · [llama.cpp license](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) · [LLVM license](https://llvm.org/LICENSE.txt)
+The LFM3 packages on the Releases page contain the files published by Liquid AI and llama.cpp, unchanged and together with their license texts. The LFM3 weights are distributed under the LFM Open License v1.0 (`LFM3\LFM3-LICENSE.txt`): they may be used, copied and distributed free of charge, and the license text must be passed on with them. Commercial use by organizations with annual revenue of 10 million US dollars or more is not covered by this license. llama.cpp is distributed under the MIT license (`LFM3\llama.cpp-LICENSE.txt`), and `libomp.dll` under the Apache License 2.0 with LLVM exceptions (`LFM3\LICENSE-LLVM-OpenMP`, shipped by llama.cpp). [Liquid AI license](https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/blob/main/LICENSE) · [llama.cpp license](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) · [LLVM license](https://llvm.org/LICENSE.txt)
 
 ## Building the Windows package
 

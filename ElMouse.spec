@@ -3,8 +3,30 @@ import shutil
 import sys
 
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, copy_metadata
+from PyInstaller.utils.win32 import versioninfo
 
 root = Path(SPECPATH)
+
+# The version shown in the file's Properties → Details, from Kaynak/version.py.
+version_module = {}
+exec((root / "Kaynak" / "version.py").read_text(encoding="utf-8"), version_module)
+VERSION = version_module["VERSION"]
+numbers = tuple(int(part) for part in VERSION.split(".")) + (0,)
+version_resource = versioninfo.VSVersionInfo(
+    ffi=versioninfo.FixedFileInfo(filevers=numbers, prodvers=numbers),
+    kids=[
+        versioninfo.StringFileInfo([versioninfo.StringTable("040904B0", [
+            versioninfo.StringStruct("FileDescription", "ElMouse - hand-gesture mouse control"),
+            versioninfo.StringStruct("FileVersion", VERSION),
+            versioninfo.StringStruct("InternalName", "ElMouse"),
+            versioninfo.StringStruct("LegalCopyright", "GPL-3.0-only"),
+            versioninfo.StringStruct("OriginalFilename", "ElMouse.exe"),
+            versioninfo.StringStruct("ProductName", "ElMouse"),
+            versioninfo.StringStruct("ProductVersion", VERSION),
+        ])]),
+        versioninfo.VarFileInfo([versioninfo.VarStruct("Translation", [0x0409, 1200])]),
+    ],
+)
 data = collect_data_files("mediapipe")
 for distribution in ("mediapipe", "Pillow"):
     data += copy_metadata(distribution, recursive=True)
@@ -24,7 +46,7 @@ def camera_runtime(entries):
 
 archive = PYZ(analysis.pure)
 exe = EXE(archive, analysis.scripts, [], name="ElMouse", exclude_binaries=True, console=False,
-          icon=str(root / "assets" / "ElMouse.ico"))
+          icon=str(root / "assets" / "ElMouse.ico"), version=version_resource)
 bundle = COLLECT(exe, camera_runtime(analysis.binaries), camera_runtime(analysis.datas), name="ElMouse")
 
 destination = Path(DISTPATH) / "ElMouse"

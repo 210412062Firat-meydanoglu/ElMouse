@@ -166,6 +166,9 @@ class Tracking:
         self.sensitivity = sensitivity
         self.intent = intent
         self.active = False
+        # Set when F8 or Start comes while the camera does not work; the
+        # window loop then opens the camera again, as its retry button does.
+        self.camera_retry = False
         self.mode = "El bekleniyor"
         self.error = None
         self.commands = SimpleQueue()
@@ -217,6 +220,15 @@ class Tracking:
             elif command == "toggle-shortcuts":
                 # Copy (ring finger) and paste (little finger) poses on or off.
                 self.gestures.shortcuts = not self.gestures.shortcuts
+            elif command in ("reading-on", "reading-off"):
+                reading = command == "reading-on"
+                if reading != self.gestures.reading:
+                    # Like the drag mode: a hand click on the button finishes first.
+                    if not self.gestures.clicked:
+                        self._release()
+                    if self.intent:
+                        self.intent.clear()
+                    self.gestures.reading = reading
             elif command in SENSITIVITY:
                 self.sensitivity = command
                 self.gestures.set_sensitivity(command)
@@ -247,6 +259,10 @@ class Tracking:
                 key8 = key
                 camera = self.camera
                 if self.mouse.pressed(self.mouse.F9) or camera.error:
+                    if toggle and camera.error:
+                        # A camera that was not ready yet (at sign-in, say) or was
+                        # unplugged: F8 asks for it again instead of doing nothing.
+                        self.camera_retry = True
                     if self.calibration:
                         self.calibration = None
                         self.notice = "Tık ayarı iptal edildi"
@@ -318,8 +334,10 @@ class Tracking:
                                 self.intent.clear()
                             previous_target = target
                         assist = bool(not dragging and target and self.intent and self.intent.enabled)
+                        own = self.mouse.over_own_window()
                         self.gestures.update(frame.hand, frame.captured_at,
-                                             not dragging and bool(target) and not self.mouse.over_own_window(), assist)
+                                             not dragging and bool(target) and not own, assist,
+                                             self._clicks_allowed(own))
                         hint = self.gestures.pending_intent
                         if self.intent:
                             self.intent.observe(frame)
@@ -342,6 +360,17 @@ class Tracking:
             self._release()
             if getattr(self.mouse, "pending_up", None) is not None:
                 self.mouse.retry_release()
+
+    def _clicks_allowed(self, own_window):
+        """Whether a pinch may start a click now.
+
+        Always outside reading mode. In reading mode only on ElMouse's own
+        window, or on the mini camera window, where a pinch ends reading mode.
+        """
+        if not self.gestures.reading or own_window:
+            return True
+        over_catch = getattr(self.mouse, "over_catch", None)
+        return bool(over_catch is not None and over_catch())
 
     def _wait(self):
         # Event.wait() rounds up to the 15.6 ms Windows tick (64 Hz).

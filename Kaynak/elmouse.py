@@ -9,6 +9,7 @@ from threading import Thread
 import time
 
 from alerts import HandWatch, SoundPlayer
+import autostart
 from calibration import load_settings, save_json, settings_path
 from gestures import GestureMouse, SENSITIVITY
 from i18n import LANGUAGES, Texts, default_language
@@ -17,7 +18,8 @@ from mouse_win import WindowsMouse, enable_dpi_awareness, keep_full_speed
 from reading_intent import ReadingIntent
 from tracking import Tracking
 from ui import BG, GRIP, HEIGHT, TEXT, WIDTH, Dashboard, View, render_mini
-from window_win import MiniWindow, PreviewWindow
+from version import PROJECT_URL, VERSION
+from window_win import MiniWindow, PreviewWindow, TrayIcon
 
 import cv2
 import numpy as np
@@ -66,6 +68,24 @@ def lfm_texts(lfm, texts):
     return texts("lfm_missing"), ""
 
 
+def tray_tip(texts, active, reading):
+    state = texts("active") if active else texts("paused")
+    return texts("tray_tip", state=f"{state} · {texts('reading_mode')}" if reading else state)
+
+
+def tray_menu(tray, texts, active, reading):
+    """The notification area menu; returns the chosen command: show, toggle, reading, exit, or None."""
+    choice = tray.menu([
+        (1, texts("tray_show"), False),
+        None,
+        (2, f"{texts('pause') if active else texts('start')}\tF8", False),
+        (3, texts("reading_mode"), reading),
+        None,
+        (9, texts("tray_exit"), False),
+    ])
+    return {1: "show", 2: "toggle", 3: "reading", 9: "exit"}.get(choice)
+
+
 def show_window(options, model, lfm):
     enable_dpi_awareness()
     # Before any worker thread starts: full speed behind full-screen programs.
@@ -74,7 +94,7 @@ def show_window(options, model, lfm):
     analysis = queue.SimpleQueue()
     texts = Texts(options.language)
     window = PreviewWindow(WINDOW, WIDTH, HEIGHT, clicks, grip=GRIP, background=BG, text=TEXT,
-                           icon=getattr(options, "icon", None))
+                           icon=getattr(options, "icon", None), minimized=getattr(options, "minimized", False))
     dashboard = Dashboard(window.render_scale(), texts)
     mouse = WindowsMouse(window.route_pointer, free_drag=options.free_drag)
     camera_index = options.camera
@@ -84,10 +104,16 @@ def show_window(options, model, lfm):
     tracking = Tracking(camera, mouse, options.sensitivity, intent, side_pinches=not options.no_side_pinch,
                         shortcuts=options.shortcuts)
     tracking.gestures.wheel.reversed = options.reverse_scroll
+    tracking.gestures.reading = getattr(options, "reading", False)
     settings_file = settings_path()
     remembered = None
     mini_camera, sound = options.mini_camera, options.sound
-    settings_open = False
+    settings_open, settings_tab = False, "control"
+    autostart_on = autostart.available() and autostart.enabled()
+    try:
+        tray = TrayIcon(getattr(options, "icon", None), tray_tip(texts, False, tracking.gestures.reading))
+    except OSError:
+        tray = None  # no notification area (Explorer not running): the window still works
     watch, player = HandWatch(), SoundPlayer()
     was_active = False
     mini, last_mini, mini_failed = None, None, False
@@ -123,7 +149,20 @@ def show_window(options, model, lfm):
         last_frame = None
         settings_error = None
         camera_started = clock()
+        watch.pause()  # the new camera's first empty frames are no lost hand
 
+    def catch_point(x, y):
+        """In reading mode, a pinch on the mini window ends reading mode (called from the tracking thread)."""
+        shown = mini
+        if not tracking.gestures.reading or shown is None or not shown.visible or shown.bounds is None:
+            return False
+        left, top, right, bottom = shown.bounds
+        return left <= x < right and top <= y < bottom
+
+    def set_reading(on):
+        tracking.commands.put("reading-on" if on else "reading-off")
+
+    window.catch_point = catch_point
     camera.thread.start()
     tracking.thread.start()
     try:
@@ -131,6 +170,31 @@ def show_window(options, model, lfm):
             window.pump()
             if window.closed:
                 break
+            if window.catches:
+                # A pinch on the mini window ends reading mode.
+                window.catches = 0
+                set_reading(False)
+            while tray is not None and not tray.events.empty():
+                event = tray.events.get_nowait()
+                command = "show" if event == "left" else tray_menu(tray, texts, tracking.active,
+                                                                     tracking.gestures.reading)
+                if command == "show":
+                    window.bring_to_front()
+                elif command == "toggle":
+                    tracking.commands.put("toggle")
+                elif command == "reading":
+                    set_reading(not tracking.gestures.reading)
+                elif command == "exit":
+                    window.close()
+            if window.closed:
+                break
+            if tray is not None:
+                tray.set_tip(tray_tip(texts, tracking.active, tracking.gestures.reading))
+            if tracking.camera_retry:
+                # F8 or Start while the camera failed: open it again, like the retry button.
+                tracking.camera_retry = False
+                if camera.error:
+                    open_camera(camera_index)
             now = clock()
             control_active = tracking.active and tracking.calibration is None
             if control_active and not was_active:
@@ -164,6 +228,20 @@ def show_window(options, model, lfm):
                     tracking.commands.put("toggle")
                 elif control == "settings":
                     settings_open = not settings_open
+                elif kind == "tab":
+                    settings_tab = value
+                elif control == "toggle:reading":
+                    set_reading(not tracking.gestures.reading)
+                elif control == "toggle:autostart" and autostart.available():
+                    try:
+                        autostart_on = autostart.set_enabled(not autostart_on)
+                    except OSError:
+                        autostart_on = autostart.enabled()  # Windows refused: show what is in effect
+                elif control == "project":
+                    try:
+                        os.startfile(PROJECT_URL)  # the default browser; ElMouse itself goes online for nothing
+                    except OSError:
+                        pass
                 elif kind == "language" and value != texts.language:
                     texts = Texts(value)
                     dashboard = Dashboard(window.render_scale(), texts)
@@ -237,7 +315,8 @@ def show_window(options, model, lfm):
             # The choices made in the window are used again at the next start.
             current = {"camera": camera_index, "free_drag": mouse.free_drag, "sensitivity": tracking.sensitivity,
                        "reverse_scroll": tracking.gestures.wheel.reversed, "language": texts.language,
-                       "mini_camera": mini_camera, "sound": sound, "shortcuts": tracking.gestures.shortcuts}
+                       "mini_camera": mini_camera, "sound": sound, "shortcuts": tracking.gestures.shortcuts,
+                       "reading": tracking.gestures.reading}
             if current != remembered:
                 if remembered is not None:
                     try:
@@ -264,8 +343,12 @@ def show_window(options, model, lfm):
                     mini.fade()
                     if visible_frame is None:
                         label = texts("mini_no_camera")
+                    elif not tracking.active:
+                        label = texts("mini_paused")
+                    elif tracking.gestures.reading:
+                        label = texts("mini_reading")  # and the way out of it
                     else:
-                        label = texts.say(tracking.mode) if tracking.active else texts("mini_paused")
+                        label = texts.say(tracking.mode)
                     mini_key = (id(visible_frame), hand_state, edges, tracking.active, label, mini.size)
                     if mini_key != last_mini:
                         mini.paint(render_mini(visible_frame, mini.size, mini.scale, hand_state, edges,
@@ -297,6 +380,8 @@ def show_window(options, model, lfm):
                     can_analyze=intent.available and fresh and frame.hand is not None and not analyzing,
                     model_files=bool(lfm_directory), lfm_status=lfm_status, lfm_message=lfm_message,
                     settings_open=settings_open, mini_camera=mini_camera, sound=sound, tracking_ms=tracking_ms,
+                    reading=tracking.gestures.reading, settings_tab=settings_tab, autostart=autostart_on,
+                    autostart_available=autostart.available(), version=VERSION,
                 )
                 render_key = view.key()
                 if render_key != last_render:
@@ -313,6 +398,8 @@ def show_window(options, model, lfm):
         tracking.thread.join(timeout=0.5)
         if mini is not None:
             mini.close()
+        if tray is not None:
+            tray.close()  # otherwise the icon stays next to the clock until the pointer passes over it
         window.close()
         camera.thread.join(timeout=0.75)
 
@@ -348,9 +435,11 @@ def show_running_instance():
     user.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
     user.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
     user.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user.IsIconic.argtypes = [wintypes.HWND]
     window = user.FindWindowW(PreviewWindow.CLASS_NAME, None)
     if window:
-        user.ShowWindow(window, 9)  # SW_RESTORE
+        # Restore only a minimized window: a maximized one stays maximized.
+        user.ShowWindow(window, 9 if user.IsIconic(window) else 5)  # SW_RESTORE / SW_SHOW
         user.SetForegroundWindow(window)
 
 
@@ -449,6 +538,8 @@ def main():
     parser.add_argument("--language", choices=LANGUAGES,
                         help="Pencere dili / window language: tr, en (varsayılan: son seçilen, yoksa Windows dili).")
     parser.add_argument("--no-mirror", action="store_true")
+    parser.add_argument("--minimized", action="store_true",
+                        help="Pencereyi küçültülmüş aç (Windows ile başlatırken kullanılır).")
     parser.add_argument("--no-side-pinch", action="store_true",
                         help="Yan açıdaki sıkıştırmalar için ek 3B algılamayı kapat.")
     parser.add_argument("--no-shortcuts", action="store_true",
@@ -484,6 +575,7 @@ def main():
     options.mini_camera = saved.get("mini_camera", "top-right")
     options.sound = saved.get("sound", True)
     options.shortcuts = not options.no_shortcuts and saved.get("shortcuts", True)
+    options.reading = saved.get("reading", False)
     project = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
     model = project / "assets" / "hand_landmarker.task"
     if not model.exists() and not getattr(sys, "frozen", False):
@@ -496,7 +588,8 @@ def main():
         if instance is None:
             if options.test_camera:
                 report("ElMouse zaten açık. Kamerayı sınamak için önce ElMouse'u kapatın.", error=True)
-            else:
+                sys.exit(1)
+            if not options.minimized:  # a start with Windows never pops up the open window
                 show_running_instance()
             return
     if options.test_camera:

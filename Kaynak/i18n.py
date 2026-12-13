@@ -92,6 +92,23 @@ UI = {
     "lfm_missing": ("LFM3 klasörü bulunamadı", "LFM3 folder not found"),
     "mini_paused": ("Duraklatıldı · F8 ile başlat", "Paused · F8 to start"),
     "mini_no_camera": ("Kamera görüntüsü yok", "No camera picture"),
+    # Reading mode
+    "reading": ("Okuma", "Reading"),
+    "reading_mode": ("Okuma modu", "Reading mode"),
+    "tip_reading": ("Okuma modu: tıklamalar kapalı. Kaydırmak için işaret parmağıyla yay çizin.",
+                    "Reading mode: clicks are off. Draw an arc with your index finger to scroll."),
+    "mini_reading": ("Okuma modu · çıkmak için burada sıkıştır", "Reading mode · pinch here to exit"),
+    "off_in_reading": ("Okuma modunda kapalı.", "Off in reading mode."),
+    # Settings pages and the program
+    "tab_control": ("Kontrol", "Control"),
+    "tab_app": ("Uygulama", "App"),
+    "autostart": ("Windows ile başlat", "Start with Windows"),
+    "about_line": ("Çevrimdışı · GPL-3.0", "Offline · GPL-3.0"),
+    "project_page": ("Proje sayfası", "Project page"),
+    # Notification area icon
+    "tray_show": ("ElMouse'u göster", "Show ElMouse"),
+    "tray_exit": ("Çık", "Exit"),
+    "tray_tip": ("ElMouse · {state}", "ElMouse · {state}"),
 }
 
 # Messages written by the engine, the camera and the model, in Turkish.

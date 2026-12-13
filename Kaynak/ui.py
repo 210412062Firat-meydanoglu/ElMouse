@@ -43,15 +43,20 @@ CAMERA_CARD = (24, 80, 744, 485)
 NOW_CARD = (24, 501, 744, 620)
 STATUS_LINE = (24, 638, 748, 666)
 SIDE_CARD = (764, 80, 1096, 684)
+READING = (772, 18, 876, 58)
 START = (888, 18, 1044, 58)
 SETTINGS = (1056, 18, 1096, 58)
 SIDE_LEFT, SIDE_RIGHT = 788, 1072
 
 ICONS = {"settings": "\ue713", "play": "\ue768", "pause": "\ue769", "close": "\ue711", "camera": "\ue722",
          "switch": "\ue8ab", "warning": "\ue7ba", "mouse": "\ue962", "pointer": "\ue8b0", "tap": "\ue815",
-         "more": "\ue712", "move": "\ue7c2", "scroll": "\ue8cb", "copy": "\ue8c8"}
+         "more": "\ue712", "move": "\ue7c2", "scroll": "\ue8cb", "copy": "\ue8c8", "book": "\ue736",
+         "link": "\ue8a7"}
 SPEEDS = ("slow", "normal", "fast")
 MINI_CORNERS = ("off", "top-left", "top-right")
+SETTINGS_TABS = ("control", "app")
+# Gesture rows that do nothing in reading mode.
+CLICK_ROWS = ("g_left", "g_right", "g_drag", "g_move", "g_copy")
 FONT_DIR = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
 FONT_FILES = {"regular": "segoeui.ttf", "semibold": "seguisb.ttf", "bold": "segoeuib.ttf"}
 WEIGHTS = {"regular": 400, "semibold": 600, "bold": 700}
@@ -101,6 +106,11 @@ class View:
     mini_camera: str = "top-right"
     sound: bool = True
     tracking_ms: float = None  # median hand tracking time; the frame's own time when not given
+    reading: bool = False
+    settings_tab: str = "control"
+    autostart: bool = False
+    autostart_available: bool = False
+    version: str = ""
 
     def key(self):
         """Everything that changes the picture: the values, and which camera frame."""
@@ -111,7 +121,8 @@ class View:
         return (self.settings_open, self.active, self.sensitivity, self.reversed_scroll, self.free_drag,
                 self.shortcuts, self.intent_enabled, self.intent_available, self.calibrating, self.analyzing,
                 self.can_analyze and self.settings_open, self.model_files, self.lfm_status,
-                self.lfm_message if self.settings_open else "", self.mini_camera, self.sound)
+                self.lfm_message if self.settings_open else "", self.mini_camera, self.sound, self.reading,
+                self.settings_tab, self.autostart, self.autostart_available, self.version)
 
 
 def action_texts(view, texts):
@@ -131,7 +142,7 @@ def action_texts(view, texts):
         return title, texts("tip_lost"), WARNING
     if view.model_message:
         return title, texts.say(view.model_message), ACCENT
-    return title, texts("tip_pointer"), ACCENT
+    return title, texts("tip_reading" if view.reading else "tip_pointer"), ACCENT
 
 
 def status_text(view, texts):
@@ -366,7 +377,8 @@ class Dashboard:
     def button(self, bounds, label, name, style="secondary", icon=None, enabled=True, size=13, keycap=None,
                target=None):
         styles = {"primary": (ACCENT, ACCENT_INK, None, ACCENT_CHIP),
-                  "secondary": (CONTROL, TEXT, CONTROL_EDGE, CARD)}
+                  "secondary": (CONTROL, TEXT, CONTROL_EDGE, CARD),
+                  "selected": (CONTROL, ACCENT, ACCENT, CARD)}  # a switch that is on
         fill, ink, edge, chip = styles[style]
         if not enabled:
             fill, ink, edge, chip = CARD, SUBTLE, CARD_EDGE, CARD
@@ -456,6 +468,7 @@ class Dashboard:
         self.shape((pill_x + 10, 27, pill_x + 16, 33), 3, SUCCESS if view.active else SUBTLE)
         self.text((pill_x + 21, 30), state, 11.5, TEXT if view.active else MUTED, "semibold", anchor="lm")
         self.text((79, 44), t("subtitle"), 12.5, MUTED)
+        self.button(READING, t("reading"), "toggle:reading", "selected" if view.reading else "secondary", icon="book")
         if view.active:
             self.button(START, t("pause"), "start", "secondary", icon="pause", keycap="F8")
         else:
@@ -486,12 +499,15 @@ class Dashboard:
             rows.append(("copy", "g_copy"))
         y = 146
         for icon, key in rows:
+            # In reading mode the click gestures are shown, greyed out, as switched off.
+            off = view.reading and key in CLICK_ROWS
             self.shape((SIDE_LEFT, y, SIDE_LEFT + 36, y + 36), 10, CONTROL)
-            self.icon((SIDE_LEFT + 18, y + 18), icon, 16, ACCENT)
+            self.icon((SIDE_LEFT + 18, y + 18), icon, 16, SUBTLE if off else ACCENT)
             left = SIDE_LEFT + 50
-            self.text((left, y - 1), t(key), 14, TEXT, "semibold", width=SIDE_RIGHT - left)
-            for index, row in enumerate(self.wrap(t(key + "_d"), SIDE_RIGHT - left, 12.5, limit=2)):
-                self.text((left, y + 21 + index * 18), row, 12.5, MUTED)
+            self.text((left, y - 1), t(key), 14, SUBTLE if off else TEXT, "semibold", width=SIDE_RIGHT - left)
+            description = t("off_in_reading") if off else t(key + "_d")
+            for index, row in enumerate(self.wrap(description, SIDE_RIGHT - left, 12.5, limit=2)):
+                self.text((left, y + 21 + index * 18), row, 12.5, SUBTLE if off else MUTED)
             y += 80
         # Where the other options went.
         self.draw.line(self.box((SIDE_LEFT, 630, SIDE_RIGHT, 630)), fill=CARD_EDGE, width=self.px(1))
@@ -503,28 +519,28 @@ class Dashboard:
         t = self.texts
         self.text((SIDE_LEFT, 100), t("settings"), 16, TEXT, "semibold")
         self.button((SIDE_RIGHT - 76, 95, SIDE_RIGHT, 125), t("done"), "settings", size=12.5)
-        y = 140
-        # Language: each name in its own language.
-        self.text((SIDE_LEFT, y + 20), t("language"), 13.5, TEXT, anchor="lm")
-        self.segmented((SIDE_RIGHT - 164, y + 6, SIDE_RIGHT, y + 34), (("tr", "Türkçe"), ("en", "English")),
-                       t.language, "language")
-        y += 44
+        # Two pages: how the hand controls the pointer, and the program itself.
+        self.segmented((SIDE_LEFT, 138, SIDE_RIGHT, 168), [(name, t("tab_" + name)) for name in SETTINGS_TABS],
+                       view.settings_tab, "tab")
+        if view.settings_tab == "app":
+            self.settings_bottom = self._app_settings(view, 182)
+        else:
+            self.settings_bottom = self._control_settings(view, 182)
+
+    def _control_settings(self, view, y):
+        t = self.texts
         self.text((SIDE_LEFT, y + 8), t("speed"), 13.5, TEXT, anchor="lm")
         self.segmented((SIDE_LEFT, y + 22, SIDE_RIGHT, y + 52), [(name, t(name)) for name in SPEEDS],
                        view.sensitivity, "speed")
-        y += 60
+        y += 62
+        self.toggle_row(y, t("reading_mode"), view.reading, "toggle:reading", height=38)
+        y += 38
         self.toggle_row(y, t("free_drag"), view.free_drag, "toggle:free_drag", height=38)
         y += 38
         self.toggle_row(y, t("reverse"), view.reversed_scroll, "toggle:reverse", height=38)
         y += 38
         self.toggle_row(y, t("shortcuts"), view.shortcuts, "toggle:shortcuts", height=38)
-        y += 42
-        self.text((SIDE_LEFT, y + 8), t("mini"), 13.5, TEXT, anchor="lm")
-        self.segmented((SIDE_LEFT, y + 22, SIDE_RIGHT, y + 52), [(name, t("mini_" + name)) for name in MINI_CORNERS],
-                       view.mini_camera, "mini")
-        y += 60
-        self.toggle_row(y, t("sound"), view.sound, "toggle:sound", height=38)
-        y += 44
+        y += 46
         self.draw.line(self.box((SIDE_LEFT, y, SIDE_RIGHT, y)), fill=CARD_EDGE, width=self.px(1))
         y += 10
         self.text((SIDE_LEFT, y + 8), t("calibration"), 13.5, TEXT, anchor="lm")
@@ -532,7 +548,24 @@ class Dashboard:
         self.button((SIDE_LEFT, y + 22, middle - 4, y + 52), t("cancel") if view.calibrating else t("calibrate"),
                     "calibrate", size=12.5)
         self.button((middle + 4, y + 22, SIDE_RIGHT, y + 52), t("defaults"), "defaults", size=12.5)
-        y += 62
+        return y + 52
+
+    def _app_settings(self, view, y):
+        t = self.texts
+        # Language: each name in its own language.
+        self.text((SIDE_LEFT, y + 18), t("language"), 13.5, TEXT, anchor="lm")
+        self.segmented((SIDE_RIGHT - 164, y + 4, SIDE_RIGHT, y + 32), (("tr", "Türkçe"), ("en", "English")),
+                       t.language, "language")
+        y += 42
+        self.text((SIDE_LEFT, y + 8), t("mini"), 13.5, TEXT, anchor="lm")
+        self.segmented((SIDE_LEFT, y + 22, SIDE_RIGHT, y + 52), [(name, t("mini_" + name)) for name in MINI_CORNERS],
+                       view.mini_camera, "mini")
+        y += 60
+        self.toggle_row(y, t("sound"), view.sound, "toggle:sound", height=38)
+        y += 38
+        self.toggle_row(y, t("autostart"), view.autostart, "toggle:autostart", enabled=view.autostart_available,
+                        height=38)
+        y += 44
         self.draw.line(self.box((SIDE_LEFT, y, SIDE_RIGHT, y)), fill=CARD_EDGE, width=self.px(1))
         y += 4
         self.toggle_row(y, t("intent"), view.intent_enabled, "toggle:intent", enabled=view.intent_available,
@@ -542,10 +575,19 @@ class Dashboard:
         for index, row in enumerate(self.wrap(t.say(view.lfm_message), SIDE_RIGHT - SIDE_LEFT, 12, limit=2)):
             self.text((SIDE_LEFT, y + 19 + index * 16), row, 12, SUBTLE)
         y += 54
+        middle = (SIDE_LEFT + SIDE_RIGHT) / 2
         self.button((SIDE_LEFT, y, middle - 4, y + 30), t("analyzing") if view.analyzing else t("analyze"),
                     "analyze", enabled=view.can_analyze, size=12.5)
         self.button((middle + 4, y, SIDE_RIGHT, y + 30), t("files"), "files", enabled=view.model_files, size=12.5)
-        self.settings_bottom = y + 30
+        y += 44
+        self.draw.line(self.box((SIDE_LEFT, y, SIDE_RIGHT, y)), fill=CARD_EDGE, width=self.px(1))
+        y += 12
+        # About: version and the project page (opened in the browser only when clicked).
+        self.text((SIDE_LEFT, y + 15), f"ElMouse {view.version}".strip(), 13.5, TEXT, "semibold", anchor="lm")
+        self.text((SIDE_LEFT, y + 36), t("about_line"), 12, SUBTLE, anchor="lm", width=SIDE_RIGHT - SIDE_LEFT - 150)
+        self.button((SIDE_RIGHT - 140, y + 10, SIDE_RIGHT, y + 40), t("project_page"), "project", icon="link",
+                    size=12.5)
+        return y + 46
 
     # ----- per frame -------------------------------------------------------------------------------
     def _patch(self, key, bounds, draw):

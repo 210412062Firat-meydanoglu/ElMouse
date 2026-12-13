@@ -2,7 +2,6 @@
 from pathlib import Path
 from queue import SimpleQueue
 import sys
-from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch

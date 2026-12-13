@@ -78,9 +78,27 @@ label in its top left corner shows the hand: green "Hand detected", yellow
 what your hand is doing right now, for example "Pointer follows your palm" or
 "Left click", with a short tip. The right side lists the hand gestures; the
 gear button at the top right replaces that list with Settings, and "Done"
-brings the list back. The status line at the bottom shows the frame rate and
-the hand tracking time, or a yellow warning when the camera or the processor
-is too slow.
+brings the list back. Next to it are "Start / Pause" (F8) and "Reading" (see
+below). The status line at the bottom shows the frame rate and the hand
+tracking time, or a yellow warning when the camera or the processor is too
+slow.
+
+READING MODE
+
+For reading PDFs, papers and long pages while leaning back. In reading mode
+the pointer follows your palm and the short arc scrolls as usual, but no pinch
+clicks, drags, copies or pastes anything, so a relaxed hand never clicks by
+accident. Turn it on with the "Reading" button at the top of the window, with
+"Reading mode" in Settings → Control, or from the ElMouse icon next to the
+clock. While it is on, the button is outlined in blue, the click gestures in
+the list are grey and the card under the picture says "Reading mode".
+
+Pinches still work on ElMouse's own window, so you can always turn it off by
+hand there. While another program is in front, the mini camera window says
+"Reading mode · pinch here to exit": move the pointer onto the mini window
+and pinch to leave reading mode. (With the mini window set to "Off", use the
+ElMouse window or the icon next to the clock.) Reading mode is kept for the
+next start.
 
 WHEN THE HAND LEAVES THE PICTURE
 
@@ -109,20 +127,50 @@ left", "Top right" or "Off".
 
 SETTINGS
 
-Language             Türkçe or English. The window changes at once.
+Settings has two pages; the buttons under its title switch between them.
+
+Control
 Pointer speed        Precise, Balanced or Fast (see below).
+Reading mode         Pointer and scrolling only (see above).
 Free drag            Holding the left pinch holds the left button (above).
 Reverse scrolling    Swaps the two scroll directions.
 Copy and paste poses The ring and little finger poses on or off.
+Click calibration    "Calibrate" and "Default" (see below).
+
+App
+Language             Türkçe or English. The window changes at once.
 Mini camera window   Top left, Top right or Off.
 Sound alerts         The edge and lost sounds on or off.
-Click calibration    "Calibrate" and "Default" (see below).
+Start with Windows   Starts ElMouse minimized and paused when you sign in
+                     (see below). Greyed out when run from source.
 Intent assist (LFM3) The optional local model, with "Inspect frame" and
                      "Files" (see the LFM3 section). Greyed out when no model
                      was found.
+Version              The version number and "Project page", which opens the
+                     project's GitHub page in your browser.
 
 Every choice is kept for the next start, in settings-v1.json in your user
-profile (%LOCALAPPDATA%\ElMouse).
+profile (%LOCALAPPDATA%\ElMouse). Starting with Windows is kept by Windows
+itself (see below).
+
+THE ICON NEXT TO THE CLOCK AND STARTING WITH WINDOWS
+
+While ElMouse runs, its icon sits in the notification area next to the clock.
+On Windows 11 a new icon may first be hidden under the "^" arrow; drag it next
+to the clock to keep it in view. Click the icon to bring the ElMouse window to
+the front. Right-click it for "Show ElMouse", "Start" or "Pause" (F8), "Reading
+mode" and "Exit". The icon disappears when ElMouse closes.
+
+"Start with Windows" adds one value named ElMouse, pointing to this
+ElMouse.exe, under your user's startup programs (the Run key in the registry;
+Windows' own "Startup apps" list shows it too). At sign-in Windows then starts
+ElMouse minimized and paused: the camera is open from then on, F8 or the
+"Start" button starts control. If the camera is not ready at that moment (a
+USB camera plugged in later, say), F8 or "Start" tries it again. Turning the
+switch off removes the value. If you switch the entry off in Task Manager or
+Settings > Apps > Startup, ElMouse shows it as off too; turning it on in
+ElMouse turns it on in Windows again. If you move or rename the ElMouse
+folder, turn the switch on again so that it points to the new place.
 
 CLICK CALIBRATION FOR YOUR HAND
 
@@ -228,8 +276,15 @@ IF THE CAMERA DOES NOT OPEN
 
 The "Camera permissions" button in the camera area opens the Windows
 settings. Check that desktop apps may access the camera. If another app is
-using the camera, close it and press "Try again". If the wrong camera opened,
-click the camera name at the bottom right of the picture.
+using the camera, close it and press "Try again"; F8 or "Start" tries the
+camera again too. If the wrong camera opened, click the camera name at the
+bottom right of the picture.
+
+Right after unpacking, some security programs (Kaspersky, for example) check
+a new ElMouse.exe for up to ten minutes. Meanwhile the camera picture may not
+appear, and a closed ElMouse may stay in Task Manager for a while. Wait a few
+minutes and start ElMouse again; if the problem persists, allow ElMouse.exe
+to use the camera in the security program.
 
 Use --no-mirror to turn off the mirrored view. Set the starting speed with
 --sensitivity slow, normal or fast.
@@ -278,6 +333,9 @@ assist is off, the hand joints decide.
 If you move the app elsewhere, copy the LFM3 folder next to ElMouse.exe or
 give its path with --lfm-dir.
 No internet connection is needed while mouse control and the local model run.
+ElMouse does not go online. MediaPipe, the hand tracking library, contains a
+usage logger that would send statistics to Google; since version 1.2.0
+ElMouse stops it from sending anything (see README.md, Privacy and security).
 
 To use another local API that is already running, pass
 --lfm-url http://127.0.0.1:8080/v1. If needed, give the model id with

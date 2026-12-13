@@ -14,8 +14,8 @@ import numpy as np
 
 from alerts import HandWatch, SoundPlayer, hand_edges, tone
 from i18n import MESSAGES, UI, Texts
-from ui import (CAMERA_CARD, HEIGHT, MINI_CORNERS, NOW_CARD, SIDE_CARD, SIDE_LEFT, SIDE_RIGHT, SPEEDS, START,
-                WIDTH, Dashboard, View, action_texts, render_mini)
+from ui import (CAMERA_CARD, HEIGHT, MINI_CORNERS, NOW_CARD, SETTINGS_TABS, SIDE_CARD, SIDE_LEFT, SIDE_RIGHT,
+                SPEEDS, START, WIDTH, Dashboard, View, action_texts, render_mini)
 
 SOURCE = Path(__file__).resolve().parents[1] / "Kaynak"
 TURKISH = set("çğıöşüÇĞİÖŞÜ")
@@ -132,6 +132,7 @@ class TranslationTests(unittest.TestCase):
         # Keys built at run time.
         used |= {"hand_" + state for state in ("tracked", "edge", "lost", "none")}
         used |= {"mini_" + corner for corner in MINI_CORNERS} | set(SPEEDS)
+        used |= {"tab_" + name for name in SETTINGS_TABS}
         used |= {key + "_d" for key in ("g_pointer", "g_left", "g_right", "g_drag", "g_move", "g_scroll", "g_copy")}
         self.assertGreater(len(used), 40)
         self.assertEqual(sorted(used - set(UI)), [])
@@ -274,11 +275,13 @@ def views():
     base = dict(snapshot=snapshot(hand_at(0.5, 0.5)), fps=30.0, backend="Media Foundation",
                 camera_label="Integrated Webcam With A Long Name (2/2)", lfm_status="Q8_0 + görüntü · 2,22 GB",
                 lfm_message="Yerel model arka planda yüklenir.", model_files=True, can_analyze=True)
-    for settings_open in (False, True):
-        for free_drag, shortcuts in ((True, True), (False, False)):
+    pages = ((False, "control"), (True, "control"), (True, "app"))
+    for settings_open, settings_tab in pages:
+        for free_drag, shortcuts, reading in ((True, True, False), (False, False, True)):
             for intent_available, calibrating, analyzing in ((True, False, False), (False, True, True)):
-                yield View(settings_open=settings_open, free_drag=free_drag, shortcuts=shortcuts,
-                           intent_available=intent_available, intent_enabled=intent_available,
+                yield View(settings_open=settings_open, settings_tab=settings_tab, free_drag=free_drag,
+                           shortcuts=shortcuts, reading=reading, autostart=reading, autostart_available=not reading,
+                           version="1.2.0", intent_available=intent_available, intent_enabled=intent_available,
                            calibrating=calibrating, analyzing=analyzing, active=not calibrating,
                            mode="Avuçla yönlendir", hand_state="tracked", **base)
 
@@ -342,10 +345,13 @@ class LayoutTests(unittest.TestCase):
                     self.check_header(texts, board)
 
     def check_header(self, texts, board):
+        from ui import READING
+
+        first_button = min(START[0], READING[0])
         name = 78 + board.measure("ElMouse", 21, "semibold") + 12
         for state in ("active", "paused"):
-            self.assertLess(name + board.measure(texts(state), 11.5, "semibold") + 28, START[0] - 12)
-        self.assertLess(79 + board.measure(texts("subtitle"), 12.5), START[0] - 12)
+            self.assertLess(name + board.measure(texts(state), 11.5, "semibold") + 28, first_button - 12)
+        self.assertLess(79 + board.measure(texts("subtitle"), 12.5), first_button - 12)
 
     def test_controls_are_inside_the_window_never_overlap_and_answer_clicks(self):
         for language in ("tr", "en"):
@@ -366,12 +372,16 @@ class LayoutTests(unittest.TestCase):
                     names = {name for name, _ in hits}
                     self.assertTrue({"start", "settings", "camera_switch"} <= names)
                     if view.settings_open:
-                        expected = {"language:tr", "language:en", "speed:slow", "speed:normal", "speed:fast",
-                                    "toggle:free_drag", "toggle:reverse", "toggle:shortcuts", "mini:off",
-                                    "mini:top-left", "mini:top-right", "toggle:sound", "calibrate", "defaults",
-                                    "files"}
+                        expected = {"tab:control", "tab:app", "settings", "toggle:reading", "start"}
+                        if view.settings_tab == "control":
+                            expected |= {"speed:slow", "speed:normal", "speed:fast", "toggle:free_drag",
+                                         "toggle:reverse", "toggle:shortcuts", "calibrate", "defaults"}
+                        else:
+                            expected |= {"language:tr", "language:en", "mini:off", "mini:top-left",
+                                         "mini:top-right", "toggle:sound", "files", "project"}
+                            self.assertEqual("toggle:intent" in names, view.intent_available)
+                            self.assertEqual("toggle:autostart" in names, view.autostart_available)
                         self.assertTrue(expected <= names, expected - names)
-                        self.assertEqual("toggle:intent" in names, view.intent_available)
         self.assertIsNone(board.hit(5, 5))
 
     def test_camera_problem_buttons_are_clickable(self):
